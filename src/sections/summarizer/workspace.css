@@ -1,0 +1,12 @@
+
+/* Hide scrollbars for PDF container and all children */
+.pdf-container,
+.pdf-container * {
+    scrollbar-width: none !important; /* Firefox */
+    -ms-overflow-style: none !important; /* IE 10+ */
+}
+
+.pdf-container::-webkit-scrollbar,
+.pdf-container *::-webkit-scrollbar {
+    display: none !important; /* Chrome, Safari, Opera */
+}

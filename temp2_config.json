@@ -1,0 +1,615 @@
+{
+  "skills": {
+    "layout": "pills",
+    "header": {
+      "type": "sectionHeading",
+      "style": {
+        "color": "#c19578",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "textTransform": "uppercase",
+        "letterSpacing": "0.5px",
+        "marginBottom": "16px",
+        "borderBottom": "2px solid #c19578",
+        "paddingBottom": "6px",
+        "display": "inline-block"
+      }
+    },
+    "container": {
+      "display": "flex",
+      "flexWrap": "wrap",
+      "gap": "8px",
+      "marginTop": "16px"
+    },
+    "item": {
+      "type": "pill",
+      "style": {
+        "background": "linear-gradient(135deg, #c19578 0%, #a67c52 100%)",
+        "color": "white",
+        "padding": "8px 16px",
+        "borderRadius": "20px",
+        "fontSize": "14px",
+        "fontWeight": 500,
+        "cursor": "pointer",
+        "border": "none",
+        "transition": "all 0.2s ease",
+        "display": "inline-block",
+        "lineHeight": "1.2"
+      },
+      "activeStyle": {
+        "transform": "scale(1.05)",
+        "boxShadow": "0 4px 12px rgba(193, 149, 120, 0.3)",
+        "outline": "2px solid #c19578",
+        "outlineOffset": "2px"
+      },
+      "hoverEffects": true
+    },
+    "emptyState": {
+      "message": "Click \"Add\" to add your first skill",
+      "style": {
+        "color": "#666",
+        "fontStyle": "italic",
+        "fontSize": "14px",
+        "textAlign": "center",
+        "padding": "20px",
+        "border": "2px dashed #ddd",
+        "borderRadius": "8px",
+        "marginTop": "16px"
+      }
+    }
+  },
+  "experience": {
+    "layout": "cards",
+    "header": {
+      "type": "sectionHeading",
+      "style": {
+        "color": "#c19578",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "textTransform": "uppercase",
+        "letterSpacing": "0.5px",
+        "marginBottom": "16px",
+        "borderBottom": "2px solid #c19578",
+        "paddingBottom": "6px",
+        "display": "inline-block"
+      }
+    },
+    "container": {
+      "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": "16px",
+        "marginTop": "16px"
+      }
+    },
+    "item": {
+      "style": {
+        "padding": "16px",
+        "border": "1px solid #e0e0e0",
+        "borderRadius": "8px",
+        "backgroundColor": "#fafafa",
+        "cursor": "pointer",
+        "transition": "all 0.2s ease",
+        "boxShadow": "0 2px 4px rgba(0,0,0,0.1)"
+      },
+      "activeStyle": {
+        "borderColor": "#c19578",
+        "backgroundColor": "#fff",
+        "boxShadow": "0 4px 12px rgba(193, 149, 120, 0.2)",
+        "transform": "translateY(-2px)"
+      },
+      "fields": {
+        "jobTitle": {
+          "style": {
+            "fontSize": "16px",
+            "fontWeight": 600,
+            "color": "#333",
+            "marginBottom": "4px"
+          }
+        },
+        "companyName": {
+          "style": {
+            "fontSize": "15px",
+            "color": "#c19578",
+            "fontWeight": 500,
+            "marginBottom": "4px"
+          }
+        },
+        "location": {
+          "style": {
+            "fontSize": "14px",
+            "color": "#666",
+            "marginBottom": "8px"
+          }
+        },
+        "date": {
+          "style": {
+            "fontSize": "14px",
+            "color": "#666",
+            "marginBottom": "8px",
+            "fontStyle": "italic"
+          }
+        },
+        "description": {
+          "style": {
+            "fontSize": "15px",
+            "lineHeight": "1.6",
+            "color": "#333"
+          }
+        }
+      }
+    }
+  },
+  "education": {
+    "layout": "cards",
+    "header": {
+      "type": "sectionHeading",
+      "style": {
+        "color": "#c19578",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "textTransform": "uppercase",
+        "letterSpacing": "0.5px",
+        "marginBottom": "16px",
+        "borderBottom": "2px solid #c19578",
+        "paddingBottom": "6px",
+        "display": "inline-block"
+      }
+    },
+    "container": {
+      "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": "16px",
+        "marginTop": "16px"
+      }
+    },
+    "item": {
+      "style": {
+        "padding": "16px",
+        "border": "1px solid #e0e0e0",
+        "borderRadius": "8px",
+        "backgroundColor": "#fafafa",
+        "cursor": "pointer",
+        "transition": "all 0.2s ease",
+        "boxShadow": "0 2px 4px rgba(0,0,0,0.1)"
+      },
+      "activeStyle": {
+        "borderColor": "#c19578",
+        "backgroundColor": "#fff",
+        "boxShadow": "0 4px 12px rgba(193, 149, 120, 0.2)",
+        "transform": "translateY(-2px)"
+      },
+      "fields": {
+        "degree": {
+          "style": {
+            "fontSize": "16px",
+            "fontWeight": 600,
+            "color": "#333",
+            "marginBottom": "4px"
+          }
+        },
+        "school": {
+          "style": {
+            "fontSize": "15px",
+            "color": "#c19578",
+            "fontWeight": 500,
+            "marginBottom": "4px"
+          }
+        },
+        "location": {
+          "style": {
+            "fontSize": "14px",
+            "color": "#666",
+            "marginBottom": "8px"
+          }
+        },
+        "date": {
+          "style": {
+            "fontSize": "14px",
+            "color": "#666",
+            "marginBottom": "8px",
+            "fontStyle": "italic"
+          }
+        },
+        "achievements": {
+          "style": {
+            "fontSize": "14px",
+            "lineHeight": "1.6",
+            "marginTop": "8px",
+            "color": "#333",
+            "fontStyle": "italic"
+          }
+        }
+      }
+    }
+  },
+  "projects": {
+    "layout": "cards",
+    "header": {
+      "type": "sectionHeading",
+      "style": {
+        "color": "#c19578",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "textTransform": "uppercase",
+        "letterSpacing": "0.5px",
+        "marginBottom": "16px",
+        "borderBottom": "2px solid #c19578",
+        "paddingBottom": "6px",
+        "display": "inline-block"
+      }
+    },
+    "container": {
+      "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": "16px",
+        "marginTop": "16px"
+      }
+    },
+    "item": {
+      "style": {
+        "padding": "16px",
+        "border": "1px solid #e0e0e0",
+        "borderRadius": "8px",
+        "backgroundColor": "#fafafa",
+        "cursor": "pointer",
+        "transition": "all 0.2s ease",
+        "boxShadow": "0 2px 4px rgba(0,0,0,0.1)"
+      },
+      "activeStyle": {
+        "borderColor": "#c19578",
+        "backgroundColor": "#fff",
+        "boxShadow": "0 4px 12px rgba(193, 149, 120, 0.2)",
+        "transform": "translateY(-2px)"
+      },
+      "fields": {
+        "title": {
+          "style": {
+            "fontSize": "16px",
+            "fontWeight": 600,
+            "color": "#333",
+            "marginBottom": "4px"
+          }
+        },
+        "description": {
+          "style": {
+            "fontSize": "15px",
+            "lineHeight": "1.6",
+            "color": "#333",
+            "marginBottom": "8px"
+          }
+        },
+        "technologies": {
+          "style": {
+            "fontSize": "14px",
+            "color": "#c19578",
+            "fontStyle": "italic",
+            "marginBottom": "4px"
+          }
+        },
+        "url": {
+          "style": {
+            "fontSize": "14px",
+            "color": "#0077cc",
+            "textDecoration": "underline"
+          }
+        }
+      }
+    }
+  },
+  "certifications": {
+    "layout": "cards",
+    "header": {
+      "type": "sectionHeading",
+      "style": {
+        "color": "#c19578",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "textTransform": "uppercase",
+        "letterSpacing": "0.5px",
+        "marginBottom": "16px",
+        "borderBottom": "2px solid #c19578",
+        "paddingBottom": "6px",
+        "display": "inline-block"
+      }
+    },
+    "container": {
+      "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": "16px",
+        "marginTop": "16px"
+      }
+    },
+    "item": {
+      "style": {
+        "padding": "16px",
+        "border": "1px solid #e0e0e0",
+        "borderRadius": "8px",
+        "backgroundColor": "#fafafa",
+        "cursor": "pointer",
+        "transition": "all 0.2s ease",
+        "boxShadow": "0 2px 4px rgba(0,0,0,0.1)"
+      },
+      "activeStyle": {
+        "borderColor": "#c19578",
+        "backgroundColor": "#fff",
+        "boxShadow": "0 4px 12px rgba(193, 149, 120, 0.2)",
+        "transform": "translateY(-2px)"
+      },
+      "fields": {
+        "name": {
+          "style": {
+            "fontSize": "16px",
+            "fontWeight": 600,
+            "color": "#333",
+            "marginBottom": "4px"
+          }
+        },
+        "authority": {
+          "style": {
+            "fontSize": "15px",
+            "color": "#c19578",
+            "fontWeight": 500,
+            "marginBottom": "4px"
+          }
+        },
+        "date": {
+          "style": {
+            "fontSize": "14px",
+            "color": "#666",
+            "marginBottom": "8px",
+            "fontStyle": "italic"
+          }
+        },
+        "description": {
+          "style": {
+            "fontSize": "15px",
+            "lineHeight": "1.6",
+            "color": "#333"
+          }
+        }
+      }
+    }
+  },
+  "extracurricularActivities": {
+    "layout": "cards",
+    "header": {
+      "type": "sectionHeading",
+      "style": {
+        "color": "#c19578",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "textTransform": "uppercase",
+        "letterSpacing": "0.5px",
+        "marginBottom": "16px",
+        "borderBottom": "2px solid #c19578",
+        "paddingBottom": "6px",
+        "display": "inline-block"
+      }
+    },
+    "container": {
+      "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": "16px",
+        "marginTop": "16px"
+      }
+    },
+    "item": {
+      "style": {
+        "padding": "16px",
+        "border": "1px solid #e0e0e0",
+        "borderRadius": "8px",
+        "backgroundColor": "#fafafa",
+        "cursor": "pointer",
+        "transition": "all 0.2s ease",
+        "boxShadow": "0 2px 4px rgba(0,0,0,0.1)"
+      },
+      "activeStyle": {
+        "borderColor": "#c19578",
+        "backgroundColor": "#fff",
+        "boxShadow": "0 4px 12px rgba(193, 149, 120, 0.2)",
+        "transform": "translateY(-2px)"
+      },
+      "fields": {
+        "activity": {
+          "style": {
+            "fontSize": "15px",
+            "lineHeight": "1.6",
+            "color": "#333",
+            "outline": "none"
+          }
+        }
+      }
+    }
+  },
+  "socialWorks": {
+    "layout": "cards",
+    "header": {
+      "type": "sectionHeading",
+      "style": {
+        "color": "#c19578",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "textTransform": "uppercase",
+        "letterSpacing": "0.5px",
+        "marginBottom": "16px",
+        "borderBottom": "2px solid #c19578",
+        "paddingBottom": "6px",
+        "display": "inline-block"
+      }
+    },
+    "container": {
+      "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": "16px",
+        "marginTop": "16px"
+      }
+    },
+    "item": {
+      "style": {
+        "padding": "16px",
+        "border": "1px solid #e0e0e0",
+        "borderRadius": "8px",
+        "backgroundColor": "#fafafa",
+        "cursor": "pointer",
+        "transition": "all 0.2s ease",
+        "boxShadow": "0 2px 4px rgba(0,0,0,0.1)"
+      },
+      "activeStyle": {
+        "borderColor": "#c19578",
+        "backgroundColor": "#fff",
+        "boxShadow": "0 4px 12px rgba(193, 149, 120, 0.2)",
+        "transform": "translateY(-2px)"
+      },
+      "fields": {
+        "work": {
+          "style": {
+            "fontSize": "15px",
+            "lineHeight": "1.6",
+            "color": "#333",
+            "outline": "none"
+          }
+        }
+      }
+    }
+  },
+  "awards": {
+    "layout": "cards",
+    "header": {
+      "type": "sectionHeading",
+      "style": {
+        "color": "#c19578",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "textTransform": "uppercase",
+        "letterSpacing": "0.5px",
+        "marginBottom": "16px",
+        "borderBottom": "2px solid #c19578",
+        "paddingBottom": "6px",
+        "display": "inline-block"
+      }
+    },
+    "container": {
+      "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": "16px",
+        "marginTop": "16px"
+      }
+    },
+    "item": {
+      "style": {
+        "padding": "16px",
+        "border": "1px solid #e0e0e0",
+        "borderRadius": "8px",
+        "backgroundColor": "#fafafa",
+        "cursor": "pointer",
+        "transition": "all 0.2s ease",
+        "boxShadow": "0 2px 4px rgba(0,0,0,0.1)"
+      },
+      "activeStyle": {
+        "borderColor": "#c19578",
+        "backgroundColor": "#fff",
+        "boxShadow": "0 4px 12px rgba(193, 149, 120, 0.2)",
+        "transform": "translateY(-2px)"
+      },
+      "fields": {
+        "title": {
+          "style": {
+            "fontSize": "16px",
+            "fontWeight": 600,
+            "color": "#333",
+            "marginBottom": "4px"
+          }
+        },
+        "awarder": {
+          "style": {
+            "fontSize": "15px",
+            "color": "#c19578",
+            "fontWeight": 500,
+            "marginBottom": "4px"
+          }
+        },
+        "date": {
+          "style": {
+            "fontSize": "14px",
+            "color": "#666",
+            "marginBottom": "8px",
+            "fontStyle": "italic"
+          }
+        },
+        "summary": {
+          "style": {
+            "fontSize": "15px",
+            "lineHeight": "1.6",
+            "color": "#333"
+          }
+        }
+      }
+    }
+  },
+  "languages": {
+    "layout": "pills",
+    "header": {
+      "type": "sectionHeading",
+      "style": {
+        "color": "#c19578",
+        "fontSize": "16px",
+        "fontWeight": 700,
+        "textTransform": "uppercase",
+        "letterSpacing": "0.5px",
+        "marginBottom": "16px",
+        "borderBottom": "2px solid #c19578",
+        "paddingBottom": "6px",
+        "display": "inline-block"
+      }
+    },
+    "container": {
+      "display": "flex",
+      "flexWrap": "wrap",
+      "gap": "8px",
+      "marginTop": "16px"
+    },
+    "item": {
+      "type": "pill",
+      "style": {
+        "background": "linear-gradient(135deg, #c19578 0%, #a67c52 100%)",
+        "color": "white",
+        "padding": "8px 16px",
+        "borderRadius": "20px",
+        "fontSize": "14px",
+        "fontWeight": 500,
+        "cursor": "pointer",
+        "border": "none",
+        "transition": "all 0.2s ease",
+        "display": "inline-block",
+        "lineHeight": "1.2"
+      },
+      "activeStyle": {
+        "transform": "scale(1.05)",
+        "boxShadow": "0 4px 12px rgba(193, 149, 120, 0.3)",
+        "outline": "2px solid #c19578",
+        "outlineOffset": "2px"
+      },
+      "hoverEffects": true
+    },
+    "emptyState": {
+      "message": "Click \"Add\" to add your first language",
+      "style": {
+        "color": "#666",
+        "fontStyle": "italic",
+        "fontSize": "14px",
+        "textAlign": "center",
+        "padding": "20px",
+        "border": "2px dashed #ddd",
+        "borderRadius": "8px",
+        "marginTop": "16px"
+      }
+    }
+  }
+}
