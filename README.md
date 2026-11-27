@@ -88,4 +88,3 @@ pdf 11 page  with custom range
 summarize_page_limit = [(1, 1), (3, 3), (6, 6), (8, 10)]
 summarizer_range = False
 
-# speedychat_main

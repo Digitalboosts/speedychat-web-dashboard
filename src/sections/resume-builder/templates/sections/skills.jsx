@@ -44,42 +44,25 @@ const Skills = forwardRef(
       if (!isLocalUpdate) {
         logger.log('📊 Skills useEffect - skillsList from context:', skillsList);
         logger.log('📊 Skills useEffect - selectedSection:', selectedSection);
-        logger.log('📊 Skills useEffect - originalData:', originalData);
 
-        // For europass template, use original data to preserve empty skills
-        let sourceSkills = skillsList;
-        if (templateId === 'europass' && originalData?.skills) {
-          sourceSkills = originalData.skills;
-          logger.log('📊 Using originalData.skills for europass:', sourceSkills);
-        }
-
-        if (sourceSkills && Array.isArray(sourceSkills)) {
-          // Clean up any empty string keywords (but keep empty strings for europass template)
-          const cleanedSkills = sourceSkills.map(skill => ({
+        if (skillsList && Array.isArray(skillsList)) {
+          // Clean up any empty string keywords
+          const cleanedSkills = skillsList.map(skill => ({
             ...skill,
-            keywords: skill.keywords ? skill.keywords.filter(keyword => 
-              templateId === 'europass' ? (keyword !== null && keyword !== undefined) : (keyword && keyword.trim() !== '')
-            ) : []
+            keywords: skill.keywords ? skill.keywords.filter(keyword => keyword && keyword.trim() !== '') : []
           }));
           setSkills(cleanedSkills);
           logger.log('📊 Cleaned skills set:', cleanedSkills);
         } else {
-          // For europass template, initialize with default empty skill
-          if (templateId === 'europass') {
-            const defaultSkill = [{ name: 'Skills', keywords: [''] }];
-            setSkills(defaultSkill);
-            logger.log('📊 Europass: No skills found, setting default empty skill:', defaultSkill);
-          } else {
-            setSkills([]);
-            logger.log('📊 No skills found, setting empty array');
-          }
+          setSkills([]);
+          logger.log('📊 No skills found, setting empty array');
         }
         setRemoved(false);
         setActiveIndex(-1);
       } else {
         setIsLocalUpdate(false);
       }
-    }, [skillsList, isLocalUpdate, templateId, originalData]);
+    }, [skillsList, isLocalUpdate]);
 
     // Clear activeIndex when section is deselected
     useEffect(() => {
@@ -344,7 +327,7 @@ const Skills = forwardRef(
 
       if (removed) {
         setRemoved(false);
-        const newSkills = [{ name: 'Skills', keywords: [templateId === 'europass' ? '' : 'New Skill'] }];
+        const newSkills = [{ name: 'Skills', keywords: ['New Skill'] }];
         setSkills(newSkills);
         persist(newSkills);
         setActiveIndex(0);
@@ -357,7 +340,7 @@ const Skills = forwardRef(
       if (updatedSkills.length === 0) {
         // Create first category if none exist
         logger.log('🔥 Creating first category');
-        updatedSkills.push({ name: 'Skills', keywords: [templateId === 'europass' ? '' : 'New Skill'] });
+        updatedSkills.push({ name: 'Skills', keywords: ['New Skill'] });
         setActiveIndex(0);
       } else {
         // Add to LAST category by default
@@ -366,7 +349,7 @@ const Skills = forwardRef(
           lastCategory.keywords = [];
         }
         logger.log('🔥 Adding new keyword to LAST category:', lastCategory.name);
-        lastCategory.keywords.push(templateId === 'europass' ? '' : 'New Skill');
+        lastCategory.keywords.push('New Skill');
 
         // Calculate new activeIndex (total keywords - 1)
         const totalKeywords = updatedSkills.reduce((acc, cat) => acc + (cat.keywords ? cat.keywords.length : 0), 0);
@@ -431,24 +414,14 @@ const Skills = forwardRef(
         if (found) break;
       }
 
-      // If no skills left, handle based on template
+      // If no skills left, delete entire section
       if (updatedSkills.length === 0 || updatedSkills.every((cat) => cat.keywords.length === 0)) {
-        if (templateId === 'europass') {
-          // For europass, maintain at least one empty skill
-          const defaultSkills = [{ name: 'Skills', keywords: [''] }];
-          setSkills(defaultSkills);
-          persist(defaultSkills);
-          setActiveIndex(0);
-          return;
-        } else {
-          // For other templates, delete entire section
-          setResumeData((resumeData) => {
-            const { skills, ...restData } = resumeData;
-            return restData;
-          });
-          setRemoved(true);
-          return;
-        }
+        setResumeData((resumeData) => {
+          const { skills, ...restData } = resumeData;
+          return restData;
+        });
+        setRemoved(true);
+        return;
       }
 
       setSkills(updatedSkills);
@@ -601,12 +574,8 @@ const Skills = forwardRef(
 
     // Render skills container based on template configuration
     const renderSkillsContainer = () => {
-      // If no skills exist, show empty state message (except for europass which has default empty skill)
+      // If no skills exist, show empty state message
       if (!skills || skills.length === 0) {
-        if (templateId === 'europass') {
-          // This shouldn't happen for europass since we initialize with default empty skill
-          return null;
-        }
         const { emptyState } = config;
         return (
           <div style={mergeStyles(emptyState?.style, sectionStyle?.emptyStateOverrides || {})}>
@@ -621,16 +590,13 @@ const Skills = forwardRef(
       skills.forEach((skillCategory, skillIndex) => {
         if (skillCategory.keywords && skillCategory.keywords.length > 0) {
           skillCategory.keywords.forEach((keyword, keywordIndex) => {
-            // For europass template, include empty strings as they represent editable placeholders
-            if (templateId === 'europass' || (keyword && keyword.trim() !== '')) {
-              allKeywords.push({
-                keyword,
-                flatIndex,
-                skillIndex,
-                keywordIndex,
-              });
-              flatIndex++;
-            }
+            allKeywords.push({
+              keyword,
+              flatIndex,
+              skillIndex,
+              keywordIndex,
+            });
+            flatIndex++;
           });
         }
       });
@@ -807,8 +773,7 @@ const Skills = forwardRef(
     }
 
     // Always show the section if it's selected (skills), even if no skills exist yet
-    // For europass template, always show since we have default empty skill
-    if ((!skills || skills.length === 0) && selectedSection !== 'skills' && templateId !== 'europass') {
+    if ((!skills || skills.length === 0) && selectedSection !== 'skills') {
       return null;
     }
 

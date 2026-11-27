@@ -309,257 +309,6 @@ const Summary = forwardRef(({ sectionNames, summaryText, sectionStyle, templateI
       );
     }
 
-    if (templateId === 'temp3') {
-      Object.assign(headerStyle, {
-        color: sectionStyle?.primaryColor || '#2ca58d',
-        fontSize: sectionStyle?.headingFontSize || 16,
-        fontWeight: 700,
-        textTransform: 'uppercase',
-        letterSpacing: 0.5,
-        borderBottom: `2px solid ${sectionStyle?.secondaryColor || '#2ca58d'}`,
-        paddingBottom: 4,
-        marginBottom: 12,
-        width: '100%',
-        display: 'block',
-        background: 'none',
-        boxSizing: 'border-box',
-      });
-
-      return (
-        <div
-          ref={headingRef}
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={handleSectionHeadingBlur}
-          onClick={handleSectionHeadingClick}
-          style={headerStyle}
-          data-placeholder="SUMMARY"
-        >
-          {sectionHeading}
-        </div>
-      );
-    }
-
-    // temp4: vertical accent (left border) style to differentiate from temp3
-    if (templateId === 'temp4') {
-      Object.assign(headerStyle, {
-        color: sectionStyle?.primaryColor || '#2ca58d',
-        fontSize: sectionStyle?.headingFontSize || 18,
-        fontWeight: 700,
-        textTransform: 'uppercase',
-        letterSpacing: 0.5,
-        borderLeft: `6px solid ${sectionStyle?.secondaryColor || '#2ca58d'}`,
-        paddingLeft: 12,
-        paddingBottom: 2,
-        marginBottom: 12,
-        width: '100%',
-        display: 'block',
-        background: 'none',
-        boxSizing: 'border-box',
-      });
-
-      return (
-        <div
-          ref={headingRef}
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={handleSectionHeadingBlur}
-          onClick={handleSectionHeadingClick}
-          style={headerStyle}
-          data-placeholder="SUMMARY"
-        >
-          {sectionHeading}
-        </div>
-      );
-    }
-
-    // temp5: pill-style heading (like a tag) with subtle shadow
-    if (templateId === 'temp5') {
-      Object.assign(headerStyle, {
-        background: sectionStyle?.secondaryColor || '#2ca58d',
-        color: sectionStyle?.primaryColor || '#ffffff',
-        borderRadius: 8,
-        padding: '6px 16px',
-        fontWeight: 700,
-        fontSize: sectionStyle?.headingFontSize || 15,
-        display: 'inline-block',
-        textTransform: 'uppercase',
-        letterSpacing: 0.6,
-        marginBottom: 12,
-        boxShadow: '0 1px 0 rgba(0,0,0,0.06)',
-      });
-      // ensure we don't keep bottom border from defaults
-      delete headerStyle.borderBottom;
-
-      return (
-        <div
-          ref={headingRef}
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={handleSectionHeadingBlur}
-          onClick={handleSectionHeadingClick}
-          style={headerStyle}
-          data-placeholder="SUMMARY"
-        >
-          {sectionHeading}
-        </div>
-      );
-    }
-
-    // temp6: right-aligned understated heading with dashed underline
-    if (templateId === 'temp6') {
-      Object.assign(headerStyle, {
-        color: sectionStyle?.primaryColor || '#444',
-        fontSize: sectionStyle?.headingFontSize || 15,
-        fontWeight: 600,
-        textTransform: 'uppercase',
-        textAlign: 'right',
-        letterSpacing: 0.6,
-        paddingBottom: 6,
-        marginBottom: 12,
-        width: '100%',
-        display: 'block',
-        background: 'none',
-        borderBottom: `1px dashed ${sectionStyle?.secondaryColor || '#cccccc'}`,
-        boxSizing: 'border-box',
-      });
-
-      return (
-        <div
-          ref={headingRef}
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={handleSectionHeadingBlur}
-          onClick={handleSectionHeadingClick}
-          style={headerStyle}
-          data-placeholder="SUMMARY"
-        >
-          {sectionHeading}
-        </div>
-      );
-    }
-
-    // temp7: large serif heading to give elegant emphasis
-    if (templateId === 'temp7') {
-      Object.assign(headerStyle, {
-        color: sectionStyle?.primaryColor || '#111',
-        fontFamily: sectionStyle?.headingFontFamily || 'Georgia, serif',
-        fontSize: sectionStyle?.headingFontSize || 20,
-        fontWeight: 700,
-        textTransform: 'none',
-        letterSpacing: 0.2,
-        marginBottom: 14,
-        width: '100%',
-        display: 'block',
-      });
-
-      return (
-        <div
-          ref={headingRef}
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={handleSectionHeadingBlur}
-          onClick={handleSectionHeadingClick}
-          style={headerStyle}
-          data-placeholder="Summary"
-        >
-          {sectionHeading}
-        </div>
-      );
-    }
-
-    // temp8: subtle muted heading with small underline and increased letter spacing
-    if (templateId === 'temp8') {
-      Object.assign(headerStyle, {
-        color: sectionStyle?.primaryColor || '#666',
-        fontSize: sectionStyle?.headingFontSize || 14,
-        fontWeight: 600,
-        textTransform: 'uppercase',
-        letterSpacing: 1,
-        marginBottom: 8,
-        width: '100%',
-        display: 'block',
-      });
-
-      return (
-        <div>
-          <div
-            ref={headingRef}
-            contentEditable
-            suppressContentEditableWarning
-            onBlur={handleSectionHeadingBlur}
-            onClick={handleSectionHeadingClick}
-            style={headerStyle}
-            data-placeholder="SUMMARY"
-          >
-            {sectionHeading}
-          </div>
-          <div style={{ width: 60, height: 2, background: sectionStyle?.secondaryColor || '#ddd', marginTop: 6, borderRadius: 1 }} />
-        </div>
-      );
-    }
-
-    // temp9: split header (left label, thin rule to right) for a modern look
-    if (templateId === 'temp9') {
-      const leftStyle = Object.assign({}, headerStyle, {
-        color: sectionStyle?.primaryColor || '#222',
-        fontSize: sectionStyle?.headingFontSize || 15,
-        fontWeight: 700,
-        textTransform: 'uppercase',
-        letterSpacing: 0.5,
-        display: 'inline-block',
-        verticalAlign: 'middle',
-      });
-      const ruleStyle = { height: 1, background: sectionStyle?.secondaryColor || '#e0e0e0', flex: 1, marginLeft: 12 };
-      return (
-        <div style={{ display: 'flex', alignItems: 'center', width: '100%', marginBottom: 12 }}>
-          <div
-            ref={headingRef}
-            contentEditable
-            suppressContentEditableWarning
-            onBlur={handleSectionHeadingBlur}
-            onClick={handleSectionHeadingClick}
-            style={leftStyle}
-            data-placeholder="SUMMARY"
-          >
-            {sectionHeading}
-          </div>
-          <div style={ruleStyle} />
-        </div>
-      );
-    }
-
-    // temp10: minimal caps with a top hairline and light background block
-    if (templateId === 'temp10') {
-      Object.assign(headerStyle, {
-        color: sectionStyle?.primaryColor || '#333',
-        fontSize: sectionStyle?.headingFontSize || 13,
-        fontWeight: 600,
-        textTransform: 'uppercase',
-        letterSpacing: 0.6,
-        padding: '4px 8px',
-        marginBottom: 12,
-        display: 'inline-block',
-        background: sectionStyle?.headingBg || '#fafafa',
-        borderTop: `1px solid ${sectionStyle?.secondaryColor || '#eee'}`,
-        borderRadius: 3,
-      });
-
-      return (
-        <div
-          ref={headingRef}
-          contentEditable
-          suppressContentEditableWarning
-          onBlur={handleSectionHeadingBlur}
-          onClick={handleSectionHeadingClick}
-          style={headerStyle}
-          data-placeholder="SUMMARY"
-        >
-          {sectionHeading}
-        </div>
-      );
-    }
-
     // If you add more templates in future, handle them here
     return null;
   };
@@ -576,6 +325,27 @@ const Summary = forwardRef(({ sectionNames, summaryText, sectionStyle, templateI
       childRef={ref}
       styleOverrides={sectionStyle}
     >
+      {/* <SectionHeading
+        ref={headingRef}
+        value={sectionNames?.summary || 'Summary'}
+        placeholder="Summary"
+        style={{
+          color: sectionStyle?.primaryColor || 'red',
+          fontSize: sectionStyle?.headingFontSize || 16,
+          // fontSize: sectionStyle?.headingFontSize || 22,
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          setActiveIndex(-1);
+          setSelectedSection('summary');
+        }}
+        onBlur={e => {
+          const newHeading = e.target.textContent || e.target.innerHTML;
+          // Update heading in sectionNames
+          const currentSectionNames = useResumeData().resumeData?.sectionName || {};
+          useResumeData().updateField('sectionName', { ...currentSectionNames, summary: newHeading });
+        }}
+      /> */}
       {/* Experience header */}
       {renderHeader()}
       <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -610,7 +380,6 @@ const Summary = forwardRef(({ sectionNames, summaryText, sectionStyle, templateI
               outline: 'none',
               // margin: 0,
               lineHeight: 1.2,
-              fontSize: templateId === 'europass' ? 16 : 'inherit',
               // padding: '2px 4px',
               border:
                 activeIndex === idx

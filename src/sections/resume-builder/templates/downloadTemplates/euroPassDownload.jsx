@@ -374,63 +374,27 @@ export default function EuroPassDownload({ data, design }) {
         {education && education.length > 0 && (
           <View style={pdfStyles.section}>
             <Text style={pdfStyles.sectionTitle}>EDUCATION AND TRAINING</Text>
-            {education.map((edu, index) => {
-              // Handle date range display
-              const dateRange = [];
-              if (edu.startDate && edu.startDate.trim()) {
-                dateRange.push(edu.startDate);
-              }
-              if (edu.endDate && edu.endDate.trim()) {
-                if (dateRange.length > 0) {
-                  dateRange.push(' - ');
-                }
-                dateRange.push(edu.endDate);
-              } else if (edu.graduationDate && edu.graduationDate.trim()) {
-                if (dateRange.length === 0) {
-                  dateRange.push(edu.graduationDate);
-                }
-              }
-              
-              const dateLocationText = [];
-              if (dateRange.length > 0) {
-                dateLocationText.push(dateRange.join(''));
-              }
-              if (edu.location && edu.location.trim()) {
-                if (dateLocationText.length > 0) {
-                  dateLocationText.push(' | ');
-                }
-                dateLocationText.push(edu.location);
-              }
-              
-              return (
-                <View key={index} style={pdfStyles.contentBlock}>
-                  {dateLocationText.length > 0 && (
-                    <Text style={pdfStyles.dateLocation}>
-                      {dateLocationText.join('')}
-                    </Text>
+            {education.map((edu, index) => (
+              <View key={index} style={pdfStyles.contentBlock}>
+                <Text style={pdfStyles.dateLocation}>
+                  {edu.graduationDate} | {edu.location}
+                </Text>
+                <View
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'row',
+                    gap: 2,
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text style={pdfStyles.itemTitle}>{edu.degree}</Text>
+                  <Text style={pdfStyles.itemSubtitle}>{edu.institution}</Text>
+                  {edu.additionalDetails && (
+                    <Text style={pdfStyles.description}>{edu.description}</Text>
                   )}
-                  <View
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 2,
-                    }}
-                  >
-                    {(edu.degree || edu.major) && (
-                      <Text style={pdfStyles.itemTitle}>
-                        {edu.degree && edu.major ? `${edu.degree} in ${edu.major}` : (edu.degree || edu.major)}
-                      </Text>
-                    )}
-                    {edu.institution && (
-                      <Text style={pdfStyles.itemSubtitle}>{edu.institution}</Text>
-                    )}
-                    {edu.additionalDetails && (
-                      <Text style={pdfStyles.description}>{edu.additionalDetails}</Text>
-                    )}
-                  </View>
                 </View>
-              );
-            })}
+              </View>
+            ))}
           </View>
         )}
 

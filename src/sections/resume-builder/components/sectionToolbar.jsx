@@ -138,17 +138,8 @@ export default function SectionToolbar({
             onClose={handleSettingsClose}
             anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
             transformOrigin={{ vertical: 'top', horizontal: 'center' }}
-            sx={{
-              zIndex: 9999, // High z-index to ensure it appears above everything
-            }}
             PaperProps={{
-              sx: { 
-                p: 2, 
-                minWidth: 220,
-                backgroundColor: '#ffffff', // Solid white background
-                boxShadow: '0 4px 20px rgba(0,0,0,0.15)', // Better shadow
-                border: '1px solid rgba(0,0,0,0.1)', // Subtle border
-              },
+              sx: { p: 2, minWidth: 220 },
               onMouseDown: handlePopoverMouseDown,
             }}
           >

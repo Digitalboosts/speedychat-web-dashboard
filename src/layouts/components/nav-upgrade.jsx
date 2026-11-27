@@ -181,10 +181,10 @@ export function NavUpgrade({ sx, ...other }) {
           </Link>
         </Typography>
         <Box style={{ display: 'flex', gap: '7px', padding: '0 5px', alignItems: 'center' }}>
-          <a href="#" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.linkedin.com/company/speedychat/posts/?feedView=all" target="_blank" rel="noopener noreferrer">
             <Icon
-              icon="bi:discord"
-              width={20}
+              icon="bi:linkedin"
+              width={18}
               style={{
                 color: isDark ? '#ffffff' : '#1e1e1e',
                 verticalAlign: 'middle',
@@ -193,7 +193,15 @@ export function NavUpgrade({ sx, ...other }) {
           </a>
 
           <a href="https://x.com/SpeedyChat_" target="_blank" rel="noopener noreferrer">
-            <img src={xIcon} alt="x_SpeedyChat" width={25} style={{ display: 'block' }} />
+            {/* <img src={xIcon} alt="x_SpeedyChat" width={25} style={{ display: 'block' }} /> */}
+            <Icon
+              icon="fa6-brands:x-twitter"
+              width={18}
+              style={{
+                color: isDark ? '#ffffff' : '#1e1e1e',
+                verticalAlign: 'middle',
+              }}
+            />
           </a>
         </Box>
       </Box>

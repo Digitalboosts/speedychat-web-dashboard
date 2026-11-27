@@ -46,23 +46,7 @@ const Education = forwardRef(
     };
     const [activeIndex, setActiveIndex] = useState(-1);
     const [removed, setRemoved] = useState(false);
-    const [educations, setEducations] = useState(() => {
-      // For europass template, initialize with empty entry if no education data
-      if (templateId === 'europass' && (!educationList || educationList.length === 0)) {
-        return [{
-          degree: '',
-          major: '',
-          institution: '',
-          location: '',
-          startDate: '',
-          endDate: '',
-          isPresent: false,
-          graduationDate: '',
-          additionalDetails: '',
-        }];
-      }
-      return educationList || [];
-    });
+    const [educations, setEducations] = useState(educationList || []);
     const [isLocalUpdate, setIsLocalUpdate] = useState(false);
 
     // Auto-update settings based on content - disable toggles for empty fields
@@ -103,29 +87,22 @@ const Education = forwardRef(
         return;
       }
 
-      // For europass template, use original data to preserve all fields
-      let sourceEducation = educationList;
-      if (templateId === 'europass' && originalData?.education) {
-        sourceEducation = originalData.education;
-        logger.log('📚 Using originalData.education for europass:', sourceEducation);
-      }
-
-      // Only sync if the sourceEducation exists and is meaningfully different
-      if (sourceEducation) {
+      // Only sync if the educationList prop exists and is meaningfully different
+      if (educationList) {
         // If local state is empty but prop has data, sync
-        if (educations.length === 0 && sourceEducation.length > 0) {
-          setEducations(sourceEducation);
+        if (educations.length === 0 && educationList.length > 0) {
+          setEducations(educationList);
           setRemoved(false);
           setActiveIndex(-1);
         }
         // If prop becomes empty, handle removal
-        else if (sourceEducation.length === 0 && educations.length > 0) {
+        else if (educationList.length === 0 && educations.length > 0) {
           setEducations([]);
           setRemoved(true);
           setActiveIndex(-1);
         }
       }
-    }, [educationList, isLocalUpdate, templateId, originalData]);
+    }, [educationList, isLocalUpdate]);
 
     // Auto-update settings when educations change
     useEffect(() => {
@@ -239,7 +216,7 @@ const Education = forwardRef(
 
     // Toolbar functions for SectionWrapper compatibility
     const addEntry = () => {
-      logger.log('Education addEntry called', { removed, educations, templateId });
+      logger.log('Education addEntry called', { removed, educations });
       if (removed) {
         setRemoved(false);
         const newEducations = [
@@ -280,61 +257,23 @@ const Education = forwardRef(
 
     const deleteEntry = () => {
       if (activeIndex === -1) {
-        if (templateId === 'europass') {
-          // For europass, maintain at least one empty education
-          const defaultEducation = [{
-            degree: '',
-            major: '',
-            institution: '',
-            location: '',
-            startDate: '',
-            endDate: '',
-            isPresent: false,
-            graduationDate: '',
-            additionalDetails: '',
-          }];
-          setEducations(defaultEducation);
-          persist(defaultEducation);
-          setActiveIndex(0);
-          return;
-        } else {
-          setResumeData((resumeData) => {
-            const { education, ...restData } = resumeData;
-            return restData;
-          });
-          setRemoved(true);
-          setSelectedSection(null); // Clear selection when section is deleted
-          return;
-        }
+        setResumeData((resumeData) => {
+          const { education, ...restData } = resumeData;
+          return restData;
+        });
+        setRemoved(true);
+        setSelectedSection(null); // Clear selection when section is deleted
+        return;
       }
 
       if (educations.length === 1) {
-        if (templateId === 'europass') {
-          // For europass, maintain at least one empty education
-          const defaultEducation = [{
-            degree: '',
-            major: '',
-            institution: '',
-            location: '',
-            startDate: '',
-            endDate: '',
-            isPresent: false,
-            graduationDate: '',
-            additionalDetails: '',
-          }];
-          setEducations(defaultEducation);
-          persist(defaultEducation);
-          setActiveIndex(0);
-          return;
-        } else {
-          setResumeData((resumeData) => {
-            const { education, ...restData } = resumeData;
-            return restData;
-          });
-          setRemoved(true);
-          setSelectedSection(null); // Clear selection when section is deleted
-          return;
-        }
+        setResumeData((resumeData) => {
+          const { education, ...restData } = resumeData;
+          return restData;
+        });
+        setRemoved(true);
+        setSelectedSection(null); // Clear selection when section is deleted
+        return;
       }
 
       const updatedEducations = educations.filter((_, i) => i !== activeIndex);

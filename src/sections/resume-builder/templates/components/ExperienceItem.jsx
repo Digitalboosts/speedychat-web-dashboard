@@ -17,18 +17,6 @@ const ExperienceItem = ({
 }) => {
   // Helper for Europass style
   if (templateId === 'europass') {
-    // For Europass template: ALL fields are enabled by default and always accessible
-    // Override any settings to ensure all fields are visible and editable
-    const safeSettings = {
-      showDates: true,
-      showLocation: true,
-      showPosition: true,
-      showCompany: true,
-      showResponsibilities: true,
-      showAchievements: true,
-      // Don't merge with sectionSettings for Europass - always show all fields
-    };
-    
     return (
       <div
         ref={entryRef}
@@ -44,71 +32,50 @@ const ExperienceItem = ({
         data-experience-item="europass"
       >
         {/* Date Range and Location */}
-        {(safeSettings.showDates !== false || safeSettings.showLocation !== false) && (
+        {(sectionSettings.showDates !== false || sectionSettings.showLocation !== false) && (
           <div style={{
             fontSize: '13px',
             color: '#666',
             marginBottom: '8px',
             fontWeight: 'bold',
           }}>
-            {safeSettings.showDates !== false && (
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            {sectionSettings.showDates !== false && (
+              <>
                 <span
                   contentEditable
                   suppressContentEditableWarning
                   data-placeholder="Start Date"
                   onBlur={e => onFieldBlur(index, 'startDate', e)}
-                  style={{ 
-                    outline: 'none', 
-                    border: 'none', 
-                    backgroundColor: 'transparent',
-                    minWidth: '60px',
-                    display: 'inline-block'
-                  }}
-                >
-                  {experience.startDate || ''}
-                </span>
-                <span>–</span>
+                  style={{ outline: 'none', border: 'none', backgroundColor: 'transparent' }}
+                  dangerouslySetInnerHTML={{ __html: experience.startDate || '' }}
+                />
+                {' – '}
                 <span
                   contentEditable
                   suppressContentEditableWarning
                   data-placeholder="End Date"
                   onBlur={e => onFieldBlur(index, 'endDate', e)}
-                  style={{ 
-                    outline: 'none', 
-                    border: 'none', 
-                    backgroundColor: 'transparent',
-                    minWidth: '60px',
-                    display: 'inline-block'
-                  }}
-                >
-                  {experience.endDate || ''}
-                </span>
-              </div>
+                  style={{ outline: 'none', border: 'none', backgroundColor: 'transparent' }}
+                  dangerouslySetInnerHTML={{ __html: experience.endDate || '' }}
+                />
+              </>
             )}
-            { safeSettings.showLocation !== false && safeSettings.showDates !== false && ' | '}
-            {safeSettings.showLocation !== false && (
+            { sectionSettings.showLocation !== false && sectionSettings.showDates !== false && ' | '}
+            {sectionSettings.showLocation !== false && (
               <span
                 contentEditable
                 suppressContentEditableWarning
                 data-placeholder="Location"
                 onBlur={e => onFieldBlur(index, 'location', e)}
-                style={{ 
-                  outline: 'none', 
-                  border: 'none', 
-                  backgroundColor: 'transparent',
-                  minWidth: '100px',
-                  display: 'inline-block'
-                }}
-              >
-                {experience.location || ''}
-              </span>
+                style={{ outline: 'none', border: 'none', backgroundColor: 'transparent' }}
+                dangerouslySetInnerHTML={{ __html: experience.location || '' }}
+              />
             )}
           </div>
         )}
 
         {/* Position and Company */}
-        {(safeSettings.showPosition !== false || safeSettings.showCompany !== false) && (
+        {(sectionSettings.showPosition !== false || sectionSettings.showCompany !== false) && (
           <div style={{
             fontSize: '14px',
             fontWeight: 'bold',
@@ -116,25 +83,18 @@ const ExperienceItem = ({
             marginBottom: '10px',
             textTransform: 'uppercase',
           }}>
-            {safeSettings.showPosition !== false && (
+            {sectionSettings.showPosition !== false && (
               <span
                 contentEditable
                 suppressContentEditableWarning
                 data-placeholder="Position"
                 onBlur={e => onFieldBlur(index, 'position', e)}
-                style={{ 
-                  outline: 'none', 
-                  border: 'none', 
-                  backgroundColor: 'transparent',
-                  minWidth: '120px',
-                  display: 'inline-block'
-                }}
-              >
-                {experience.position || ''}
-              </span>
+                style={{ outline: 'none', border: 'none', backgroundColor: 'transparent' }}
+                dangerouslySetInnerHTML={{ __html: experience.position || '' }}
+              />
             )}
             {' '}
-            {safeSettings.showCompany !== false && (
+            {sectionSettings.showCompany !== false && (
               <span
                 contentEditable
                 suppressContentEditableWarning
@@ -146,18 +106,15 @@ const ExperienceItem = ({
                   backgroundColor: 'transparent',
                   color: '#666',
                   fontWeight: 'normal',
-                  minWidth: '120px',
-                  display: 'inline-block'
                 }}
-              >
-                {experience.company || ''}
-              </span>
+                dangerouslySetInnerHTML={{ __html: experience.company || '' }}
+              />
             )}
           </div>
         )}
 
         {/* Responsibilities */}
-        {safeSettings.showResponsibilities !== false && (
+        {sectionSettings.showResponsibilities !== false && (
           <div style={{
             fontSize: '11px',
             color: '#000',
@@ -193,16 +150,15 @@ const ExperienceItem = ({
                     backgroundColor: 'transparent',
                     flex: 1,
                   }}
-                >
-                  {responsibility}
-                </span>
+                  dangerouslySetInnerHTML={{ __html: responsibility }}
+                />
               </div>
             ))}
           </div>
         )}
 
         {/* Achievements */}
-        {safeSettings.showAchievements !== false && (
+        {sectionSettings.showAchievements !== false && (
           <div style={{
             fontSize: '11px',
             color: '#000',
@@ -238,9 +194,8 @@ const ExperienceItem = ({
                     backgroundColor: 'transparent',
                     flex: 1,
                   }}
-                >
-                  {achievement}
-                </span>
+                  dangerouslySetInnerHTML={{ __html: achievement }}
+                />
               </div>
             ))}
           </div>

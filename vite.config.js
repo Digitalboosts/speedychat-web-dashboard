@@ -41,8 +41,7 @@ export default defineConfig({
     port: PORT,
     host: true,
     allowedHosts: [
-      'https://expedblobstorage.blob.core.windows.net',
-      'dev-expedichatdashboard-fxd6d3d7cxapdpgq.centralindia-01.azurewebsites.net',
+      'https://speedychat-web-dashboard-cee9f3bbdnbyhmgr.centralindia-01.azurewebsites.net',
       'https://app.speedychat.io'
     ],
     proxy: {
@@ -54,5 +53,7 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/blob/, ''),
       },
     },
-  },  // preview: { port: PORT, host: true },  // preview: { port: PORT, host: true },
+  },  
+  preview: { port: PORT, host: true, allowedHosts: 'all'
+ },  // preview: { port: PORT, host: true },
 });

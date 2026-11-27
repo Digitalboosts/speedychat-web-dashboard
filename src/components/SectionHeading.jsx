@@ -31,7 +31,7 @@ const SectionHeading = ({
       style={{
         whiteSpace: 'pre-wrap',
         paddingBottom: 4,
-        fontWeight: 900,
+        fontWeight: 600,
         textTransform: 'uppercase',
         outline: 'none',
         letterSpacing: 0.5,

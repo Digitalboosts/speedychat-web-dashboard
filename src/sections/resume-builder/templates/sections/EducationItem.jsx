@@ -73,16 +73,15 @@ const EducationItem = ({
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            flexWrap: 'wrap',
           }}>
             {sectionSettings.showGraduationDate !== false && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <>
                 <div
                   contentEditable
                   suppressContentEditableWarning
                   data-placeholder="Start Date"
                   onBlur={e => onFieldBlur(index, 'startDate', e)}
-                  style={{ outline: 'none', border: 'none', backgroundColor: 'transparent', minWidth: 60 }}
+                  style={{ outline: 'none', border: 'none', backgroundColor: 'transparent', minWidth: 40 }}
                   dangerouslySetInnerHTML={{ __html: education.startDate || '' }}
                 />
                 <span>–</span>
@@ -91,23 +90,21 @@ const EducationItem = ({
                   suppressContentEditableWarning
                   data-placeholder="End Date"
                   onBlur={e => onFieldBlur(index, 'endDate', e)}
-                  style={{ outline: 'none', border: 'none', backgroundColor: 'transparent', minWidth: 60 }}
+                  style={{ outline: 'none', border: 'none', backgroundColor: 'transparent', minWidth: 40 }}
                   dangerouslySetInnerHTML={{ __html: education.endDate || '' }}
                 />
-              </div>
-            )}
-            {sectionSettings.showLocation !== false && (
-              <>
-                {sectionSettings.showGraduationDate !== false && <span>|</span>}
-                <div
-                  contentEditable
-                  suppressContentEditableWarning
-                  data-placeholder="Location"
-                  onBlur={e => onFieldBlur(index, 'location', e)}
-                  style={{ outline: 'none', border: 'none', backgroundColor: 'transparent', minWidth: 60 }}
-                  dangerouslySetInnerHTML={{ __html: education.location || '' }}
-                />
               </>
+            )}
+            {' '}
+            {sectionSettings.showLocation !== false && (
+              <div
+                contentEditable
+                suppressContentEditableWarning
+                data-placeholder="Location"
+                onBlur={e => onFieldBlur(index, 'location', e)}
+                style={{ outline: 'none', border: 'none', backgroundColor: 'transparent', minWidth: 40 }}
+                dangerouslySetInnerHTML={{ __html: education.location || '' }}
+              />
             )}
           </div>
         )}
@@ -119,34 +116,30 @@ const EducationItem = ({
             fontWeight: 'bold',
             color: '#000',
             marginBottom: '10px',
+            textTransform: 'uppercase',
           }}>
             {sectionSettings.showDegree !== false && (
-              <div
+              <span
                 contentEditable
                 suppressContentEditableWarning
-                data-placeholder="Degree and Major (e.g., Bachelor in Computer Science)"
+                data-placeholder="Degree"
                 onBlur={e => onDegreeBlur(index, e)}
-                style={{ 
-                  outline: 'none', 
-                  border: 'none', 
-                  backgroundColor: 'transparent',
-                  textTransform: 'uppercase',
-                  marginBottom: sectionSettings.showInstitution !== false ? '5px' : '0',
-                }}
+                style={{ outline: 'none', border: 'none', backgroundColor: 'transparent' }}
                 dangerouslySetInnerHTML={{
                   __html: education.degree
                     ? education.major
                       ? `${education.degree} in ${education.major}`
                       : education.degree
-                    : education.major || ''
+                    : ''
                 }}
               />
             )}
+            {' '}
             {sectionSettings.showInstitution !== false && (
               <div
                 contentEditable
                 suppressContentEditableWarning
-                data-placeholder="Institution Name"
+                data-placeholder="Institution"
                 onBlur={e => onFieldBlur(index, 'institution', e)}
                 style={{
                   outline: 'none',
@@ -154,8 +147,8 @@ const EducationItem = ({
                   backgroundColor: 'transparent',
                   color: '#666',
                   fontWeight: 'normal',
-                  textTransform: 'none',
-                  minWidth: 60,
+                  minWidth: 40,
+                  display: 'inline-block',
                 }}
                 dangerouslySetInnerHTML={{ __html: education.institution || '' }}
               />
@@ -166,23 +159,22 @@ const EducationItem = ({
         {/* Additional Details */}
         {sectionSettings.showAdditionalDetails !== false && (
           <div style={{
-            fontSize: '12px',
+            fontSize: '11px',
             color: '#000',
             lineHeight: '1.4',
-            marginTop: '8px',
+            marginLeft: '0px',
           }}>
-            <div
+            <span
               contentEditable
               suppressContentEditableWarning
-              data-placeholder="Add additional details (GPA, honors, relevant coursework, etc.)"
+              data-placeholder="Add details..."
               onBlur={e => onFieldBlur(index, 'additionalDetails', e)}
               style={{
                 cursor: 'text',
                 outline: 'none',
                 border: 'none',
                 backgroundColor: 'transparent',
-                minHeight: '1em',
-                width: '100%',
+                flex: 1,
               }}
               dangerouslySetInnerHTML={{ __html: education.additionalDetails || '' }}
             />

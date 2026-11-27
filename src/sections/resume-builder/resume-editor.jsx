@@ -37,11 +37,6 @@ import Temp2 from './templates/temp2';
 import Temp3 from './templates/temp3';
 import Temp4 from './templates/temp4';
 import Temp5 from './templates/temp5';
-import Temp6 from './templates/temp6';
-import Temp7 from './templates/temp7';
-import Temp8 from './templates/temp8';
-import Temp9 from './templates/temp9';
-import Temp10 from './templates/temp10';
 import EuropassTemplate from './templates/europass';
 import { pdf, PDFDownloadLink } from '@react-pdf/renderer';
 import { ResumeProvider } from './context/ResumeContext';
@@ -103,7 +98,7 @@ export const ResumeEditor = ({ oldResumeData, setOldResumeData }) => {
   const [folderName, setFolderName] = useState('');
   const [showInsufficientDialog, setShowInsufficientDialog] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
-  logger.log("selectedTemplate:", selectedTemplate)
+  logger.log("hellorabi:")
   logger.log("id:", id)
   logger.log("userId:", userId)
   logger.log("token:", token)
@@ -120,11 +115,6 @@ export const ResumeEditor = ({ oldResumeData, setOldResumeData }) => {
     2: 'temp3',
     3: 'temp4',
     4: 'temp5',
-    5: 'temp6',
-    6: 'temp7',
-    7: 'temp8',
-    8: 'temp9',
-    9: 'temp10',
     europass: 'europass',
   };
 
@@ -134,11 +124,6 @@ export const ResumeEditor = ({ oldResumeData, setOldResumeData }) => {
     2: Temp3,
     3: Temp4,
     4: Temp5,
-    5: Temp6,
-    6: Temp7,
-    7: Temp8,
-    8: Temp9,
-    9: Temp10,
     europass: EuropassTemplate,
   };
 

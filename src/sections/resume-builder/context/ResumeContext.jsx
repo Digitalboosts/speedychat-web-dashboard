@@ -84,35 +84,6 @@ export const ResumeProvider = ({ children, resumeData, setResumeData }) => {
     }));
   };
 
-  // Update personal information scoped to a specific template preview
-  const updateTemplatePersonalInformation = (templateId, newPersonalInfo) => {
-    logger.log('Updating personal information for template:', templateId, newPersonalInfo);
-    if (!templateId) {
-      updatePersonalInformation(newPersonalInfo);
-      return;
-    }
-    setResumeData((prev) => {
-      const templates = prev?.templates ? { ...prev.templates } : {};
-      const prevTemplate = templates[templateId] ? { ...templates[templateId] } : {};
-      const prevPersonal = prevTemplate.personalInformation
-        ? { ...prevTemplate.personalInformation }
-        : { ...(prev.personalInformation || {}) };
-
-      const updatedTemplate = {
-        ...prevTemplate,
-        personalInformation: { ...prevPersonal, ...newPersonalInfo },
-      };
-
-      return {
-        ...prev,
-        templates: {
-          ...templates,
-          [templateId]: updatedTemplate,
-        },
-      };
-    });
-  };
-
   const updateExperience = (newExperience) => {
     setResumeData((prev) => ({
       ...prev,
@@ -231,7 +202,6 @@ export const ResumeProvider = ({ children, resumeData, setResumeData }) => {
         setSelectedSection,
         updateSummary,
         updatePersonalInformation,
-        updateTemplatePersonalInformation,
         updateExperience,
         updateEducation,
         updateSkills,

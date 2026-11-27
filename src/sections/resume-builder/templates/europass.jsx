@@ -441,19 +441,17 @@ function EuropassTemplate({ design, resumeSettings = {}, data }) {
                     const newValue = e.target.textContent?.trim() || '';
                     updateField('personalInformation', { ...personalInformation, gender: newValue });
                   }}
-                  onFocus={e => setSelectedSection('personalInfo')}
                   onClick={e => e.stopPropagation()}
                   style={{
                     cursor: 'text',
                     outline: 'none',
                     border: 'none',
                     backgroundColor: 'transparent',
-                    minWidth: '60px',
-                    display: 'inline-block',
                   }}
-                >
-                  {personalInformation?.gender || ''}
-                </span>
+                  dangerouslySetInnerHTML={
+                    { __html: personalInformation?.gender || '' }
+                  }
+                />
                 {' | '}
                 <strong>Phone number:</strong>{' '}
                 <span
@@ -469,19 +467,17 @@ function EuropassTemplate({ design, resumeSettings = {}, data }) {
                       toast.warning('Only numbers are allowed in phone number.');
                     }
                   }}
-                  onFocus={e => setSelectedSection('personalInfo')}
                   onClick={e => e.stopPropagation()}
                   style={{
                     cursor: 'text',
                     outline: 'none',
                     border: 'none',
                     backgroundColor: 'transparent',
-                    minWidth: '100px',
-                    display: 'inline-block',
                   }}
-                >
-                  {personalInformation?.phone || ''}
-                </span>
+                  dangerouslySetInnerHTML={
+                    { __html: personalInformation?.phone || '' }
+                  }
+                />
                 {' | '}
               </div>
               <div>
@@ -491,19 +487,19 @@ function EuropassTemplate({ design, resumeSettings = {}, data }) {
                   suppressContentEditableWarning={true}
                   data-placeholder="Email"
                   onBlur={e => updateField('personalInformation', { ...personalInformation, email: e.target.textContent?.trim() || '' })}
-                  onFocus={e => setSelectedSection('personalInfo')}
                   onClick={e => e.stopPropagation()}
                   style={{
                     cursor: 'text',
                     outline: 'none',
                     border: 'none',
                     backgroundColor: 'transparent',
-                    minWidth: '120px',
-                    display: 'inline-block',
                   }}
-                >
-                  {personalInformation?.email || ''}
-                </span>
+                  dangerouslySetInnerHTML={
+                    document.activeElement !== profileRef.current
+                      ? { __html: personalInformation?.email || '' }
+                      : undefined
+                  }
+                />
                 {' | '}
                 <strong>Address:</strong>{' '}
                 <span

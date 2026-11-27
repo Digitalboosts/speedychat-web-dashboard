@@ -27,15 +27,6 @@ import {
   TextField,
   InputAdornment,
   Tooltip,
-  Tabs,
-  Tab,
-  Badge,
-  Card,
-  CardContent,
-  CardMedia,
-  Link,
-  Grid,
-  Paper,
 } from '@mui/material';
 
 import * as pdfjsLib from 'pdfjs-dist/build/pdf';
@@ -76,7 +67,7 @@ import { walletBalance, walletTransactionHistory } from 'src/redux/authReducer/a
 import ModelChangeDropdown from 'src/components/modelChangeDropdown/ModelChangeDropdown';
 
 // Import utility functions
-import { markdownToHtml, markdownToPlainText, markdownToStructuredData } from 'src/utils/chat-markdown-to-html';
+import { markdownToHtml, markdownToPlainText } from 'src/utils/markdown-to-html';
 import { detectLanguage, extractCodeData } from 'src/utils/codeHelpers';
 import { extractCodeFromAnswer } from 'src/utils/extract-code-from-answer';
 
@@ -94,380 +85,6 @@ import { logger } from 'src/utils/logger';
 // Constants
 const API_KEY = import.meta.env.VITE_API_BASE_URL;
 const wsUrl = import.meta.env.VITE_WEBSOCKET_API;
-
-// TabPanel component for tabbed interface
-function TabPanel({ children, value, index, ...other }) {
-  return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`simple-tabpanel-${index}`}
-      aria-labelledby={`simple-tab-${index}`}
-      {...other}
-    >
-      {value === index && <Box sx={{ pt: 2 }}>{children}</Box>}
-    </div>
-  );
-}
-
-// Tabbed Response Component
-function TabbedResponse({ content, onCopy }) {
-  const [activeTab, setActiveTab] = useState(0);
-  
-  // Parse the structured data
-  const structuredData = markdownToStructuredData(content);
-  const { content: htmlContent, images, links, hasAdditionalContent } = structuredData;
-  
-  const handleTabChange = (event, newValue) => {
-    setActiveTab(newValue);
-  };
-  
-  // If no additional content, render normally without tabs
-  if (!hasAdditionalContent) {
-    return (
-      <Box sx={{ position: 'relative' }}>
-        <Box
-          dangerouslySetInnerHTML={{ __html: htmlContent }}
-          sx={{
-            '& img': {
-              maxWidth: '100%',
-              height: 'auto',
-              borderRadius: 1,
-            },
-            '& table': {
-              width: '100%',
-              borderCollapse: 'collapse',
-              '& th, & td': {
-                border: '1px solid #ddd',
-                padding: 1,
-                textAlign: 'left',
-              },
-            },
-          }}
-        />
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 2 }}>
-          <IconButton
-            size="small"
-            onClick={() => onCopy(content)}
-            sx={{ 
-              color: 'text.secondary',
-              '&:hover': { color: 'primary.main' }
-            }}
-          >
-            <Iconify icon="solar:copy-bold" width={16} />
-          </IconButton>
-        </Box>
-      </Box>
-    );
-  }
-  
-  return (
-    <Box sx={{ width: '100%' }}>
-      <Tabs 
-        value={activeTab} 
-        onChange={handleTabChange}
-        variant="scrollable"
-        scrollButtons="auto"
-        sx={{
-          minHeight: '48px',
-          borderBottom: 1,
-          borderColor: 'divider',
-          mb: 2,
-          '& .MuiTab-root': {
-            minHeight: '48px',
-            textTransform: 'none',
-            fontWeight: 600,
-            fontSize: '14px',
-            color: 'text.secondary',
-            '&.Mui-selected': {
-              color: 'primary.main',
-            },
-          },
-          '& .MuiTabs-indicator': {
-            height: 3,
-            borderRadius: '3px 3px 0 0',
-          }
-        }}
-      >
-        <Tab 
-          icon={<Iconify icon="solar:document-text-bold" width={20} />} 
-          label="Answer" 
-          iconPosition="start"
-          sx={{ gap: 1 }}
-        />
-        {images && images.length > 0 && (
-          <Tab 
-            icon={<Iconify icon="solar:gallery-bold" width={20} />} 
-            label={`Images`}
-            iconPosition="start"
-            sx={{ 
-              gap: 1,
-              '&::after': {
-                content: `"${images.length}"`,
-                display: 'inline-block',
-                backgroundColor: 'primary.main',
-                color: 'white',
-                borderRadius: '10px',
-                padding: '2px 8px',
-                fontSize: '12px',
-                fontWeight: 600,
-                marginLeft: '8px',
-                minWidth: '20px',
-                textAlign: 'center'
-              }
-            }}
-          />
-        )}
-        {links && links.length > 0 && (
-          <Tab 
-            icon={<Iconify icon="solar:link-bold" width={20} />} 
-            label={`Links`}
-            iconPosition="start"
-            sx={{ 
-              gap: 1,
-              '&::after': {
-                content: `"${links.length}"`,
-                display: 'inline-block',
-                backgroundColor: 'primary.main',
-                color: 'white',
-                borderRadius: '10px',
-                padding: '2px 8px',
-                fontSize: '12px',
-                fontWeight: 600,
-                marginLeft: '8px',
-                minWidth: '20px',
-                textAlign: 'center'
-              }
-            }}
-          />
-        )}
-      </Tabs>
-      
-      <TabPanel value={activeTab} index={0}>
-        <Box
-          dangerouslySetInnerHTML={{ __html: htmlContent }}
-          sx={{
-            '& img': {
-              maxWidth: '100%',
-              height: 'auto',
-              borderRadius: 1,
-            },
-            '& table': {
-              width: '100%',
-              borderCollapse: 'collapse',
-              '& th, & td': {
-                border: '1px solid #ddd',
-                padding: 1,
-                textAlign: 'left',
-              },
-            },
-          }}
-        />
-      </TabPanel>
-      
-      {images && images.length > 0 && (
-        <TabPanel value={activeTab} index={1}>
-          <Grid container spacing={3}>
-            {images.map((image, index) => (
-              <Grid item xs={12} sm={6} md={4} lg={3} key={index}>
-                <Paper
-                  elevation={0}
-                  sx={{
-                    borderRadius: 3,
-                    overflow: 'hidden',
-                    transition: 'all 0.3s ease',
-                    cursor: 'pointer',
-                    border: '1px solid',
-                    borderColor: 'grey.200',
-                    '&:hover': {
-                      borderColor: 'primary.main',
-                      boxShadow: '0 12px 30px rgba(0,0,0,0.15)',
-                      transform: 'translateY(-8px)',
-                    },
-                  }}
-                  onClick={() => window.open(image.url, '_blank')}
-                >
-                  <Box sx={{ position: 'relative', overflow: 'hidden' }}>
-                    <Box
-                      component="img"
-                      src={image.url}
-                      alt={image.alt}
-                      sx={{
-                        width: '100%',
-                        height: 220,
-                        objectFit: 'cover',
-                        display: 'block',
-                        transition: 'transform 0.3s ease',
-                        '&:hover': {
-                          transform: 'scale(1.05)',
-                        },
-                      }}
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                        e.target.nextElementSibling.style.display = 'flex';
-                      }}
-                    />
-                    <Box
-                      sx={{
-                        display: 'none',
-                        width: '100%',
-                        height: 220,
-                        backgroundColor: 'grey.100',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexDirection: 'column',
-                        gap: 1,
-                      }}
-                    >
-                      <Iconify icon="solar:image-bold" width={32} color="grey.400" />
-                      <Typography variant="caption" color="grey.500">
-                        Image unavailable
-                      </Typography>
-                    </Box>
-                  </Box>
-                  <Box sx={{ p: 2.5 }}>
-                    <Typography 
-                      variant="subtitle2" 
-                      sx={{ 
-                        fontWeight: 600,
-                        mb: 1,
-                        fontSize: '14px',
-                        color: 'text.primary',
-                        display: '-webkit-box',
-                        '-webkit-line-clamp': 2,
-                        '-webkit-box-orient': 'vertical',
-                        overflow: 'hidden',
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      {image.alt}
-                    </Typography>
-                    <Typography 
-                      variant="caption" 
-                      color="text.secondary"
-                      sx={{ 
-                        fontStyle: 'italic',
-                        opacity: 0.8,
-                        fontSize: '12px',
-                      }}
-                    >
-                      Source: {image.source}
-                    </Typography>
-                  </Box>
-                </Paper>
-              </Grid>
-            ))}
-          </Grid>
-        </TabPanel>
-      )}
-      
-      {links && links.length > 0 && (
-        <TabPanel value={activeTab} index={images && images.length > 0 ? 2 : 1}>
-          <Grid container spacing={2}>
-            {links.map((link, index) => (
-              <Grid item xs={12} key={index}>
-                <Paper
-                  elevation={0}
-                  sx={{
-                    p: 3,
-                    borderRadius: 3,
-                    cursor: 'pointer',
-                    transition: 'all 0.3s ease',
-                    border: '1px solid',
-                    borderColor: 'grey.200',
-                    background: 'linear-gradient(135deg, #f8fafc 0%, #ffffff 100%)',
-                    '&:hover': {
-                      borderColor: 'primary.main',
-                      boxShadow: '0 8px 25px rgba(0,0,0,0.12)',
-                      transform: 'translateY(-2px)',
-                      background: 'linear-gradient(135deg, #ffffff 0%, #f8fafc 100%)',
-                    },
-                  }}
-                  onClick={() => window.open(link.url, '_blank')}
-                >
-                  <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
-                    <Box
-                      sx={{
-                        backgroundColor: 'primary.main',
-                        borderRadius: 2,
-                        p: 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        minWidth: 40,
-                        height: 40,
-                      }}
-                    >
-                      <Iconify icon="solar:link-bold" width={20} color="white" />
-                    </Box>
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Typography 
-                        variant="h6" 
-                        sx={{ 
-                          fontWeight: 700,
-                          mb: 1,
-                          fontSize: '16px',
-                          color: 'text.primary',
-                          lineHeight: 1.4,
-                        }}
-                      >
-                        {link.title}
-                      </Typography>
-                      <Typography 
-                        variant="body2" 
-                        color="text.secondary"
-                        sx={{ 
-                          wordBreak: 'break-all',
-                          opacity: 0.8,
-                          fontSize: '13px',
-                        }}
-                      >
-                        {link.url}
-                      </Typography>
-                    </Box>
-                    <Box
-                      sx={{
-                        backgroundColor: 'grey.100',
-                        borderRadius: '50%',
-                        p: 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: 32,
-                        height: 32,
-                        transition: 'all 0.2s ease',
-                      }}
-                    >
-                      <Iconify icon="solar:arrow-right-bold" width={16} color="text.secondary" />
-                    </Box>
-                  </Box>
-                </Paper>
-              </Grid>
-            ))}
-          </Grid>
-        </TabPanel>
-      )}
-      
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'grey.200' }}>
-        <IconButton
-          size="medium"
-          onClick={() => onCopy(content)}
-          sx={{ 
-            color: 'text.secondary',
-            backgroundColor: 'grey.50',
-            borderRadius: 2,
-            '&:hover': { 
-              color: 'primary.main',
-              backgroundColor: 'primary.50'
-            }
-          }}
-        >
-          <Iconify icon="solar:copy-bold" width={18} />
-        </IconButton>
-      </Box>
-    </Box>
-  );
-}
 
 // export const DialogBox = ({ open, onClose, onClick, getDialogContentText, dialogHeading }) => {
 //   return (
@@ -546,7 +163,6 @@ export function ChatView() {
   const [selectedQuestion, setSelectedQuestion] = useState(null);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editQuestionText, setEditQuestionText] = useState('');
-  console.log("messages:",messages);
   // Handler to open edit modal
   const handleEditQuestion = (question, index) => {
     setSelectedQuestion({ question, index });
@@ -586,8 +202,6 @@ export function ChatView() {
   const [showInsufficientModal, setShowInsufficientModal] = useState(false);
   const [pendingFile, setPendingFile] = useState(null);
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false);
-  const [isWebSearching, setIsWebSearching] = useState(false);
-  const [webSearchTimer, setWebSearchTimer] = useState(null);
   // inside your map
   const { lang: langFromBlock, code } = extractCodeData(message?.answer);
   const lang = langFromBlock ?? detectLanguage(code);
@@ -807,14 +421,6 @@ export function ChatView() {
       const word = event.data;
       // logger.log('word:', word);
       setIsTyping(true);
-      
-      // Clear web search timer and state as soon as we start receiving data
-      if (webSearchTimer) {
-        clearTimeout(webSearchTimer);
-        setWebSearchTimer(null);
-      }
-      // Always clear web search state when data starts arriving
-      setIsWebSearching(false);
 
       if (word !== 'end_of_response') {
         currentMessageRef.current += word;
@@ -836,11 +442,6 @@ export function ChatView() {
         });
       } else if (word === 'end_of_response') {
         setIsTyping(false);
-        setIsWebSearching(false);
-        if (webSearchTimer) {
-          clearTimeout(webSearchTimer);
-          setWebSearchTimer(null);
-        }
         setMessages((prevMessages) => {
           const updatedMessages = [...prevMessages];
           const lastMessageIndex = updatedMessages.length - 1;
@@ -859,12 +460,6 @@ export function ChatView() {
     setSocket(newSocket);
     return () => {
       newSocket.close();
-      // Clean up web search timer
-      if (webSearchTimer) {
-        clearTimeout(webSearchTimer);
-        setWebSearchTimer(null);
-      }
-      setIsWebSearching(false);
       idsetupfunction(id);
       if (chatId && chatId === user?.user_id) {
         return;
@@ -921,21 +516,6 @@ export function ChatView() {
 
   // Function to send message via WebSocket
   const sendMessage = (messageToRegenerate) => {
-    // Debug logging
-    console.log('sendMessage called with:', { 
-      messageToRegenerate, 
-      userInput, 
-      selectedModelObject, 
-      dailyMessagesLeft, 
-      paidMessagesLeft 
-    });
-
-    // Check if model is selected
-    if (!selectedModelObject || Object.keys(selectedModelObject).length === 0) {
-      toast.warning('Please select a model first');
-      return;
-    }
-
     if (dailyMessagesLeft <= 0 && selectedModelObject.isFree && paidMessagesLeft != 0) {
       setSwitchToPaid(true);
       return;
@@ -1026,12 +606,6 @@ export function ChatView() {
           setNewMessages((prevNewMessages) => [...prevNewMessages, newMessage]);
         }
         if (messages.length < 30) {
-          // Start web search timer - if no response in 5 seconds, show web search indicator
-          const timer = setTimeout(() => {
-            setIsWebSearching(true);
-          }, 5000);
-          setWebSearchTimer(timer);
-          
           socket.send(JSON.stringify(userInput));
         }
 
@@ -1502,15 +1076,6 @@ export function ChatView() {
   useEffect(() => {
     setUserInput('');
   }, [location]);
-
-  // Cleanup web search timer on unmount
-  useEffect(() => {
-    return () => {
-      if (webSearchTimer) {
-        clearTimeout(webSearchTimer);
-      }
-    };
-  }, [webSearchTimer]);
 
   const handleChatModal = () => {
     setChatModal(false);
@@ -2138,10 +1703,13 @@ export function ChatView() {
                                     </IconButton>
                                   </Box>
                                 ) : (
-                                  <TabbedResponse
+                                  <Box
                                     key={partIndex}
-                                    content={part.content}
-                                    onCopy={handleCopy}
+                                    component="div"
+                                    dangerouslySetInnerHTML={{
+                                      __html: markdownToHtml(part.content),
+                                    }}
+                                    sx={{ whiteSpace: 'pre-wrap', mb: 1 }}
                                   />
                                 )
                               )}
@@ -2195,97 +1763,18 @@ export function ChatView() {
 
                                   {/* Content */}
                                   <Box
+                                    key={`${message.id || index}-humanize`}
+                                    component="div"
+                                    dangerouslySetInnerHTML={{
+                                      __html: markdownToHtml(message.humanize_data[message.humanize_data.length - 1].humanized_answer),
+                                    }}
                                     sx={{
+                                      whiteSpace: 'pre-wrap',
                                       color: 'text.secondary',
                                       fontSize: '1rem',
                                       lineHeight: 1.7,
                                     }}
-                                  >
-                                    <TabbedResponse
-                                      key={`${message.id || index}-humanize`}
-                                      content={message.humanize_data[message.humanize_data.length - 1].humanized_answer}
-                                      onCopy={handleCopy}
-                                    />
-                                  </Box>
-                                </Box>
-                              )}
-
-                              {/* Web Search Indicator */}
-                              {isWebSearching && index === messages.length - 1 && (
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 1,
-                                    mt: 2,
-                                    p: 2,
-                                    borderRadius: 2,
-                                    bgcolor: 'rgba(99, 118, 255, 0.1)',
-                                    border: '1px solid rgba(99, 118, 255, 0.2)',
-                                  }}
-                                >
-                                  <Box
-                                    sx={{
-                                      width: 20,
-                                      height: 20,
-                                      borderRadius: '50%',
-                                      border: '2px solid #6376ff',
-                                      borderTop: '2px solid transparent',
-                                      animation: 'spin 1s linear infinite',
-                                      '@keyframes spin': {
-                                        '0%': { transform: 'rotate(0deg)' },
-                                        '100%': { transform: 'rotate(360deg)' },
-                                      },
-                                    }}
                                   />
-                                  <Box>
-                                    <Typography variant="body2" sx={{ fontWeight: 600, color: '#6376ff' }}>
-                                      Searching the web...
-                                    </Typography>
-                                    <Typography variant="caption" color="text.secondary">
-                                      Finding the most up-to-date information for you
-                                    </Typography>
-                                  </Box>
-                                </Box>
-                              )}
-
-                              {/* Typing Indicator */}
-                              {isTyping && !isWebSearching && index === messages.length - 1 && message.answer === '' && (
-                                <Box
-                                  sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 1,
-                                    mt: 1,
-                                    p: 1.5,
-                                  }}
-                                >
-                                  <Box sx={{ display: 'flex', gap: 0.5 }}>
-                                    {[0, 1, 2].map((dot) => (
-                                      <Box
-                                        key={dot}
-                                        sx={{
-                                          width: 8,
-                                          height: 8,
-                                          borderRadius: '50%',
-                                          bgcolor: 'text.secondary',
-                                          animation: `bounce 1.4s ease-in-out infinite both`,
-                                          animationDelay: `${dot * 0.16}s`,
-                                          '@keyframes bounce': {
-                                            '0%, 80%, 100%': {
-                                              transform: 'scale(0)',
-                                            },
-                                            '40%': {
-                                              transform: 'scale(1)',
-                                            },
-                                          },
-                                        }}
-                                      />
-                                    ))}
-                                  </Box>
-                                  <Typography variant="caption" color="text.secondary">
-                                    AI is thinking...
-                                  </Typography>
                                 </Box>
                               )}
 
@@ -2763,7 +2252,7 @@ export function ChatView() {
                         }}
                       >
                         <IconButton
-                          onClick={() => sendMessage()}
+                          onClick={sendMessage}
                           disabled={userInput.trim() === '' || loading}
                         >
                           <Iconify icon="iconamoon:send-fill" />

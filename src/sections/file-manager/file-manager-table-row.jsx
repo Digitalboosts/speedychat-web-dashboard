@@ -394,7 +394,7 @@ export function FileManagerTableRow({ row, selected, onSelectRow, onDeleteRow })
             <Iconify icon="eva:arrow-circle-down-fill" />
             Download
           </MenuItem> */}
-          {row.docs_type != 'ppt_data' && (
+          {/* {row.docs_type != 'ppt_data' && (
             <MenuItem
               disabled={row.progress_percentage !== 100} // Disable if progress is not 100%
               onClick={() => {
@@ -407,7 +407,7 @@ export function FileManagerTableRow({ row, selected, onSelectRow, onDeleteRow })
               <Iconify icon="eva:arrow-circle-down-fill" />
               Download
             </MenuItem>
-          )}
+          )} */}
 
           <Divider sx={{ borderStyle: 'dashed' }} />
 

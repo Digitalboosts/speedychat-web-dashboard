@@ -30,37 +30,19 @@ const Experience = forwardRef(
 
     const entryRefs = useRef([]);
     const headingRef = useRef(null);
-    
-    // For Europass template: Always use all fields enabled, for others use saved settings
-    const defaultSettings = templateId === 'europass' ? {
-      showPosition: true,
-      showCompany: true,
-      showLocation: true,
-      showDates: true,
-      showResponsibilities: true,
-      showAchievements: true,
-    } : {};
-    
-    const sectionSettings = templateId === 'europass' 
-      ? defaultSettings 
-      : (resumeData?.experienceSectionSettings || {});
-    
+    // Always get sectionSettings from context
+    const sectionSettings = resumeData?.sectionSettings || {};
     const [activeIndex, setActiveIndex] = useState(-1); // -1 means heading selected
     // Accepts the whole settings object from SectionToolbar
     const handleToggleSetting = (nextSettings) => {
-      // For Europass, don't allow disabling fields
-      if (templateId === 'europass') {
-        return; // Do nothing for Europass - all fields stay enabled
-      }
-      updateField('experienceSectionSettings', nextSettings);
+      updateField('sectionSettings', nextSettings);
     };
     const [removed, setRemoved] = useState(false);
     const [experiences, setExperiences] = useState(experienceList || []);
 
     // Auto-update settings based on content - disable toggles for empty fields
     const autoUpdateSettings = () => {
-      // Skip auto-updating for Europass - all fields stay enabled
-      if (templateId === 'europass' || !experiences.length) return;
+      if (!experiences.length) return;
 
       // Check which fields have actual content
       const hasValues = {
@@ -84,7 +66,7 @@ const Experience = forwardRef(
       });
 
       if (hasChanges) {
-        updateField('experienceSectionSettings', updatedSettings);
+        updateField('sectionSettings', updatedSettings);
       }
     };
 
@@ -482,16 +464,7 @@ const Experience = forwardRef(
             { key: 'showAchievements', label: 'Achievements' },
           ],
           onSettingsChange: handleToggleSetting,
-          initialSettingsValues: templateId === 'europass' ? {
-            // For Europass: All fields are always enabled and locked
-            showPosition: true,
-            showCompany: true,
-            showLocation: true,
-            showDates: true,
-            showResponsibilities: true,
-            showAchievements: true,
-          } : {
-            // For other templates: Use saved settings with defaults
+          initialSettingsValues: {
             showPosition: sectionSettings.showPosition !== false,
             showCompany: sectionSettings.showCompany !== false,
             showLocation: sectionSettings.showLocation !== false,

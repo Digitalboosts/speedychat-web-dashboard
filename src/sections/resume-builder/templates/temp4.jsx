@@ -1,19 +1,19 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { mapResumeData } from '../utils/data';
-import Summary from './temp4/Summary';
-import Skills from './temp4/Skills';
-import Experience from './temp4/Experience';
-import Education from './temp4/Education';
-import Interests from './temp4/Interests';
-import Projects from './temp4/Projects';
-import Awards from './temp4/Awards';
-import References from './temp4/References';
-import Languages from './temp4/Languages';
-import ExtracurricularActivities from './temp4/ExtracurricularActivities';
-import SocialWorks from './temp4/SocialWorks';
-import PersonalInformation from './temp4/PersonalInformation';
+import Summary from './sections/summary';
+import Skills from './sections/skills';
+import Experience from './sections/experience';
+import Education from './sections/education';
+import Interests from './sections/interests';
+import Projects from './sections/projects';
+import Awards from './sections/awards';
+import References from './sections/references';
+import Languages from './sections/languages';
+import ExtracurricularActivities from './sections/extracurricularActivities';
+import SocialWorks from './sections/socialWorks';
+import PersonalInformation from './sections/personalInformation';
 import ImageSection from './sections/image';
-import Certifications from './temp4/Certifications';
+import Certifications from './sections/certifications';
 import { getSectionWrapperStyle } from '../utils/sectionWrapperStyle';
 import SectionWrapper from '../components/SectionWrapper';
 import { useSelector } from 'react-redux';
@@ -26,7 +26,6 @@ function Temp4({ design, resumeSettings = {}, data }) {
     const { token } = useSelector((store) => store.AuthReducer);
     const resumeData = data && typeof data === 'object' ? data : {};
     const { selectedSection, setSelectedSection, updateImage } = useResumeData();
-    const [uploadingImage, setUploadingImage] = useState(false);
 
     const {
         image,
@@ -59,8 +58,7 @@ function Temp4({ design, resumeSettings = {}, data }) {
     const nameFont = 'Montserrat, Arial, sans-serif';
     const bodyFont = 'Inter, Arial, sans-serif';
     const baseFontSize = 12 + ((design?.fontSize || designPanelConfig?.fontSize || 3) - 3) * 2;
-    // const sectionSpacing = 8 + ((design?.sectionSpacing || designPanelConfig?.sectionSpacing || 3) - 1) * 12;
-    const sectionSpacing = 0;
+    const sectionSpacing = 8 + ((design?.sectionSpacing || designPanelConfig?.sectionSpacing || 3) - 1) * 12;
     const pageMargins = design?.pageMargins || designPanelConfig?.pageMargins || 2;
     const fontStyle = design?.fontStyle || designPanelConfig?.fontStyle || 'Arial, sans-serif';
     const pageWidth = 650;
@@ -105,8 +103,8 @@ function Temp4({ design, resumeSettings = {}, data }) {
     const handleImageChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
+
         try {
-            setUploadingImage(true);
             const formData = new FormData();
             formData.append('files', file);
 
@@ -124,17 +122,46 @@ function Temp4({ design, resumeSettings = {}, data }) {
             }
         } catch (err) {
             logger.error('Image upload failed', err);
-        } finally {
-            setUploadingImage(false);
         }
     };
 
-    const handleRemoveImage = (e) => {
-        e?.stopPropagation();
-        updateImage(null);
-    };
+    // Helper for section headings
+    const SectionHeading = ({ children }) => (
+        <div style={{
+            background: headingBg,
+            color: headingColor,
+            fontWeight: 700,
+            fontSize: 16,
+            padding: '6px 16px',
+            borderRadius: 4,
+            marginTop: 24,
+            marginBottom: 12,
+            letterSpacing: 0.5,
+            textTransform: 'uppercase',
+            width: 'fit-content',
+            boxShadow: '0 1px 4px rgba(35,64,142,0.08)',
+        }}>{children}</div>
+    );
 
-    // Components now handle their own styling internally
+    // Helper for contact row
+    const ContactRow = ({ address, phone, email, website }) => (
+        <div style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            gap: 32,
+            fontSize: baseFontSize,
+            color: mainBlue,
+            marginBottom: 8,
+            marginTop: 8,
+            fontWeight: 500,
+        }}>
+            {address && <span><b>Address:</b> {address}</span>}
+            {phone && <span><b>Phone:</b> {phone}</span>}
+            {email && <span><b>Email:</b> {email}</span>}
+            {website && <span><b>Website:</b> {website}</span>}
+        </div>
+    );
 
     // Main layout
     return (
@@ -157,14 +184,11 @@ function Temp4({ design, resumeSettings = {}, data }) {
             {/* Top Row: Image and Profile Info */}
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: 24 }}>
                 {/* Image Section using ImageSection component, square shape */}
-                <div style={{ width: 160, height: 160, borderRadius: 0, overflow: 'hidden', boxShadow: '0 2px 8px rgba(35,64,142,0.10)', marginRight: 32, background: mainBlue, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }} onClick={handleImageClick}>
+                <div style={{ width: 120, height: 120, borderRadius: 0, overflow: 'hidden', boxShadow: '0 2px 8px rgba(35,64,142,0.10)', marginRight: 32, background: '#f7fafc', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }} onClick={handleImageClick}>
                     <ImageSection
                         imageUrl={image}
-                        firstName={personalInformation?.firstName || ''}
-                        lastName={personalInformation?.lastName || ''}
-                        sectionStyle={{ width: 160, height: 160, primaryColor: mainBlue }}
-                        handleRemoveImage={handleRemoveImage}
-                        uploading={uploadingImage}
+                        name={personalInformation?.firstName || personalInformation?.lastName || ''}
+                        sectionStyle={{ width: '100%', height: '100%' }}
                     />
                     <input
                         type="file"
@@ -175,537 +199,258 @@ function Temp4({ design, resumeSettings = {}, data }) {
                     />
                 </div>
                 {/* Profile Info */}
-                <PersonalInformation
-                    ref={personalInformationRef}
-                    personalInformation={personalInformation}
-                    templateId="temp4"
+                <SectionWrapper
+                    sectionKey="personalInformation"
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={personalInformationRef}
                     sectionNames={sectionNames}
                     originalData={originalData}
-                    sectionStyle={{
-                        fontSize: baseFontSize,
-                        fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                        spacing: sectionSpacing,
-                    }}
-                />
+                >
+                    <PersonalInformation
+                        ref={personalInformationRef}
+                        personalInformation={personalInformation}
+                        sectionNames={sectionNames}
+                        originalData={originalData}
+                        sectionStyle={{
+                            layout: 'header',
+                            nameFontSize: 28,
+                            nameFontWeight: 700,
+                            nameColor: mainBlue,
+                            infoFontSize: baseFontSize,
+                            infoColor: mainBlue,
+                            backgroundColor: '#fff',
+                            color: mainBlue,
+                            spacing: sectionSpacing,
+                            headingVisible: false,
+                        }}
+                    />
+                </SectionWrapper>
             </div>
 
             {/* Summary */}
-            {summaryText !== null && (
+            {summaryText && (
                 <SectionWrapper
                     sectionKey="summary"
-                    spacing={sectionSpacing}
-                    childRef={summaryRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = summaryRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = summaryRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = summaryRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = summaryRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={summaryRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
                     <Summary
-                        templateId="temp4"
                         ref={summaryRef}
                         summaryText={summaryText}
                         sectionNames={sectionNames}
                         originalData={originalData}
                         sectionStyle={{
+                            background: '#f7fafc',
+                            borderLeft: `4px solid ${mainBlue}`,
+                            padding: '14px 18px',
                             fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
                             color: '#222',
+                            marginBottom: 18,
+                            fontStyle: 'italic',
+                            boxShadow: '0 1px 4px rgba(35,64,142,0.07)',
+                            primaryColor: mainBlue,
+                            secondaryColor: headingColor,
                             spacing: sectionSpacing,
                         }}
                     />
                 </SectionWrapper>
             )}
 
-            {/* Professional Experience Section */}
+            {/* Work Experience */}
             {experienceList && (
                 <SectionWrapper
                     sectionKey="experience"
-                    spacing={sectionSpacing}
-                    childRef={experienceRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = experienceRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = experienceRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = experienceRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = experienceRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={experienceRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
-                    <Experience
-                        templateId="temp4"
-                        ref={experienceRef}
-                        experienceList={experienceList}
-                        sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            color: '#222',
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <SectionHeading>Work Experience</SectionHeading>
+                    <Experience templateId="temp4" experienceList={experienceList} sectionNames={sectionNames} originalData={originalData} sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }} />
                 </SectionWrapper>
             )}
 
-            {/* Education Section */}
+            {/* Education */}
             {educationList && (
                 <SectionWrapper
                     sectionKey="education"
-                    spacing={sectionSpacing}
-                    childRef={educationRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = educationRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = educationRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = educationRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = educationRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={educationRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
-                    <Education
-                        ref={educationRef}
-                        educationList={educationList}
-                        templateId="temp4"
-                        sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <SectionHeading>Education</SectionHeading>
+                    <Education templateId="temp4" educationList={educationList} sectionNames={sectionNames} originalData={originalData} sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }} />
                 </SectionWrapper>
             )}
 
-            {/* Skills Section */}
+            {/* Skills */}
             {skillsList && (
                 <SectionWrapper
                     sectionKey="skills"
-                    spacing={sectionSpacing}
-                    childRef={skillsRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = skillsRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = skillsRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = skillsRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = skillsRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={skillsRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
                     <Skills
-                        templateId="temp4"
-                        ref={skillsRef}
                         skillsList={skillsList}
+                        templateId="temp4"
                         sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            color: '#222',
-                            spacing: sectionSpacing,
-                        }}
+                        originalData={originalData}
                     />
                 </SectionWrapper>
             )}
 
-            {/* Projects Section */}
+            {/* Projects */}
             {projectsList && (
                 <SectionWrapper
                     sectionKey="projects"
-                    spacing={sectionSpacing}
-                    childRef={projectsRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = projectsRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = projectsRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = projectsRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = projectsRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={projectsRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
+                    <SectionHeading>Projects</SectionHeading>
                     <Projects
-                        ref={projectsRef}
                         projectsList={projectsList}
                         templateId="temp4"
                         sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
+                        originalData={originalData}
+                        sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }}
                     />
                 </SectionWrapper>
             )}
 
-            {/* Certifications Section */}
+            {/* Certifications */}
             {certificationsList && (
                 <SectionWrapper
                     sectionKey="certifications"
-                    spacing={sectionSpacing}
-                    childRef={certificationsRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = certificationsRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = certificationsRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = certificationsRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = certificationsRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={certificationsRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
+                    <SectionHeading>Certifications</SectionHeading>
                     <Certifications
-                        ref={certificationsRef}
                         certificationsList={certificationsList}
                         templateId="temp4"
                         sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
+                        originalData={originalData}
+                        sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }}
                     />
                 </SectionWrapper>
             )}
 
-            {/* Languages Section */}
+            {/* Languages */}
             {languages && (
                 <SectionWrapper
                     sectionKey="languages"
-                    spacing={sectionSpacing}
-                    childRef={languagesRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = languagesRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = languagesRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = languagesRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = languagesRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={languagesRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
-                    <Languages
-                        templateId="temp4"
-                        ref={languagesRef}
-                        languages={languages}
-                        sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <SectionHeading>Languages</SectionHeading>
+                    <Languages languages={languages} sectionNames={sectionNames} originalData={originalData} sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }} />
                 </SectionWrapper>
             )}
 
-            {/* Awards Section */}
-            {awardsList !== null && (
+            {/* Awards */}
+            {awardsList && (
                 <SectionWrapper
                     sectionKey="awards"
-                    spacing={sectionSpacing}
-                    childRef={awardsRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = awardsRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = awardsRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = awardsRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = awardsRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={awardsRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
-                    <Awards
-                        templateId="temp4"
-                        ref={awardsRef}
-                        awards={awardsList}
-                        sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <SectionHeading>Awards</SectionHeading>
+                    <Awards awardsList={awardsList} sectionNames={sectionNames} originalData={originalData} sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }} />
                 </SectionWrapper>
             )}
 
-            {/* Interests Section */}
+            {/* Interests */}
             {interestsList && (
                 <SectionWrapper
                     sectionKey="interests"
-                    spacing={sectionSpacing}
-                    childRef={interestsRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = interestsRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = interestsRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = interestsRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = interestsRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={interestsRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
-                    <Interests
-                        templateId="temp4"
-                        ref={interestsRef}
-                        interestsList={interestsList}
-                        sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <SectionHeading>Interests</SectionHeading>
+                    <Interests interestsList={interestsList} sectionNames={sectionNames} originalData={originalData} sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }} />
                 </SectionWrapper>
             )}
 
-            {/* Extracurricular Activities Section */}
+            {/* Extracurricular Activities */}
             {extracurricularActivities && (
                 <SectionWrapper
                     sectionKey="extracurricularActivities"
-                    spacing={sectionSpacing}
-                    childRef={extracurricularActivitiesRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = extracurricularActivitiesRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = extracurricularActivitiesRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = extracurricularActivitiesRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = extracurricularActivitiesRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={extracurricularActivitiesRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
-                    <ExtracurricularActivities
-                        ref={extracurricularActivitiesRef}
-                        extracurricularActivities={extracurricularActivities}
-                        sectionNames={sectionNames}
-                        templateId="temp4"
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <SectionHeading>Extracurricular Activities</SectionHeading>
+                    <ExtracurricularActivities extracurricularActivities={extracurricularActivities} sectionNames={sectionNames} originalData={originalData} templateId="temp4" sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }} />
                 </SectionWrapper>
             )}
 
-            {/* Social Works Section */}
+            {/* Social Works */}
             {socialWorks && (
                 <SectionWrapper
                     sectionKey="socialWorks"
-                    spacing={sectionSpacing}
-                    childRef={socialWorksRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = socialWorksRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = socialWorksRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = socialWorksRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = socialWorksRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={socialWorksRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
-                    <SocialWorks
-                        templateId="temp4"
-                        ref={socialWorksRef}
-                        socialWorks={socialWorks}
-                        sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <SectionHeading>Social Works</SectionHeading>
+                    <SocialWorks templateId="temp4" socialWorks={socialWorks} sectionNames={sectionNames} originalData={originalData} sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }} />
                 </SectionWrapper>
             )}
 
-            {/* References Section */}
+            {/* References */}
             {referencesList && (
                 <SectionWrapper
                     sectionKey="references"
-                    spacing={sectionSpacing}
-                    childRef={referencesRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = referencesRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = referencesRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = referencesRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = referencesRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
+                    sectionStyle={sectionStyle}
+                    handleSelect={handleSelect}
+                    selectedSection={selectedSection}
+                    sectionRef={referencesRef}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
                 >
-                    <References
-                        ref={referencesRef}
-                        references={referencesList}
-                        sectionNames={sectionNames}
-                        templateId="temp4"
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: fontStyle || 'Inter, Arial, sans-serif',
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <SectionHeading>References</SectionHeading>
+                    <References referencesList={referencesList} sectionNames={sectionNames} originalData={originalData} sectionStyle={{ fontSize: baseFontSize, color: '#222', marginBottom: 8, fontWeight: 500 }} />
                 </SectionWrapper>
             )}
         </div>

@@ -1,21 +1,21 @@
 import React, { useRef } from 'react';
 import { mapResumeData } from '../utils/data';
-import Summary from './temp3/Summary';
-import Skills from './temp3/Skills';
-import Experience from './temp3/Experience';
-import Education from './temp3/Education';
-import Interests from './temp3/Interests';
-import Projects from './temp3/Projects';
-import Awards from './temp3/Awards';
-import References from './temp3/References';
-import Languages from './temp3/Languages';
-import ExtracurricularActivities from './temp3/ExtracurricularActivities';
-import SocialWorks from './temp3/SocialWorks';
-import Certifications from './temp3/Certifications';
+import Summary from './sections/summary';
+import Skills from './sections/skills';
+import Experience from './sections/experience';
+import Education from './sections/education';
+import Interests from './sections/interests';
+import Projects from './sections/projects';
+import Awards from './sections/awards';
+import References from './sections/references';
+import Languages from './sections/languages';
+import ExtracurricularActivities from './sections/extracurricularActivities';
+import SocialWorks from './sections/socialWorks';
 import { resumeTemplateStyles } from '../utils/resumeTemplateStyles';
 import { useResumeData } from '../context/ResumeContext';
-import PersonalInformation from './temp3/PersonalInformation';
+import PersonalInformation from './sections/personalInformation';
 import ImageSection from './sections/image';
+import Certifications from './sections/certifications';
 import { getSectionWrapperStyle } from '../utils/sectionWrapperStyle';
 import SectionWrapper from '../components/SectionWrapper';
 import { useSelector } from 'react-redux';
@@ -25,7 +25,7 @@ function Temp3({ design, resumeSettings = {}, data }) {
     // const { resumeData, selectedSection, setSelectedSection } = useResumeData();
     const { token } = useSelector((store) => store.AuthReducer);
     const resumeData = data && typeof data === 'object' ? data : {};
-    const { selectedSection, setSelectedSection, updateImage, updateField } = useResumeData();
+    const { selectedSection, setSelectedSection, updateImage } = useResumeData();
 
     // const summaryRef = useRef(null);
     // const personalInformationRef = useRef(null);
@@ -56,7 +56,7 @@ function Temp3({ design, resumeSettings = {}, data }) {
 
 
     // Colors and style based on the attached image
-    const accentGreen = 'black';
+    const accentGreen = '#2ca58d';
     const headingColor = accentGreen;
     const dividerColor = accentGreen;
     const nameFont = 'Georgia, serif';
@@ -64,13 +64,13 @@ function Temp3({ design, resumeSettings = {}, data }) {
     const pageWidth = 650;
 
     // Extract design values with defaults from designPanelConfig or design prop
-    const layout = 4;
+    const layout = design?.columnLayout || designPanelConfig?.columnLayout || 1;
     const primary =
         design?.color?.primary || design?.color || designPanelConfig?.color?.primary || '#70bfffff';
     const secondary = design?.color?.secondary || designPanelConfig?.color?.secondary || '#23395d';
     const baseFontSize = 12 + ((design?.fontSize || designPanelConfig?.fontSize || 3) - 3) * 2;
-    // const sectionSpacing = 8 + ((design?.sectionSpacing || designPanelConfig?.sectionSpacing || 3) - 1) * 12;
-    const sectionSpacing = 0;
+    const sectionSpacing =
+        8 + ((design?.sectionSpacing || designPanelConfig?.sectionSpacing || 3) - 1) * 12;
     const pageMargins = design?.pageMargins || designPanelConfig?.pageMargins || 2;
     const fontStyle = design?.fontStyle || designPanelConfig?.fontStyle || 'Arial, sans-serif';
 
@@ -143,6 +143,49 @@ function Temp3({ design, resumeSettings = {}, data }) {
 
             // Helper to render all main sections as an array
             const mainSections = [
+                summaryText !== null && (
+                    <SectionWrapper
+                        key="summary"
+                        sectionKey="summary"
+                        spacing={sectionSpacing}
+                        childRef={summaryRef}
+                        toolbar={{
+                            add: (e) => {
+                                e.stopPropagation();
+                                const comp = summaryRef.current;
+                                comp && comp.addEntry && comp.addEntry();
+                            },
+                            delete: (e) => {
+                                e.stopPropagation();
+                                const comp = summaryRef.current;
+                                comp && comp.deleteEntry && comp.deleteEntry();
+                            },
+                            moveUp: (e) => {
+                                e.stopPropagation();
+                                const comp = summaryRef.current;
+                                comp && comp.moveUp && comp.moveUp();
+                            },
+                            moveDown: (e) => {
+                                e.stopPropagation();
+                                const comp = summaryRef.current;
+                                comp && comp.moveDown && comp.moveDown();
+                            },
+                        }}
+                    >
+                        <Summary
+                            summaryText={summaryText}
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            sectionStyle={{
+                                ...tempStyle.summarySection,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                fontSize: baseFontSize,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </SectionWrapper>
+                ),
                 educationList && (
                     <Education
                         ref={educationRef}
@@ -199,6 +242,40 @@ function Temp3({ design, resumeSettings = {}, data }) {
                     </div>
                 ),
                 awardsList !== null && (
+                    <SectionWrapper
+                        key="awards"
+                        sectionKey="awards"
+                        spacing={sectionSpacing}
+                        childRef={awardsRef}
+                        toolbar={{
+                            add: (e) => {
+                                e.stopPropagation();
+                                const comp = awardsRef.current;
+                                comp && comp.addEntry && comp.addEntry();
+                            },
+                            delete: (e) => {
+                                e.stopPropagation();
+                                const comp = awardsRef.current;
+                                comp && comp.deleteEntry && comp.deleteEntry();
+                            },
+                            moveUp: (e) => {
+                                e.stopPropagation();
+                                const comp = awardsRef.current;
+                                comp && comp.moveUp && comp.moveUp();
+                            },
+                            moveDown: (e) => {
+                                e.stopPropagation();
+                                const comp = awardsRef.current;
+                                comp && comp.moveDown && comp.moveDown();
+                            },
+                            settingsOptions: [
+                                { key: 'showTitle', label: 'Title', defaultValue: true },
+                                { key: 'showAwarder', label: 'Awarder', defaultValue: true },
+                                { key: 'showDate', label: 'Date', defaultValue: true },
+                                { key: 'showSummary', label: 'Summary', defaultValue: true },
+                            ],
+                        }}
+                    >
                         <Awards
                             awardsList={awardsList}
                             sectionNames={sectionNames}
@@ -210,6 +287,7 @@ function Temp3({ design, resumeSettings = {}, data }) {
                                 spacing: sectionSpacing,
                             }}
                         />
+                    </SectionWrapper>
                 ),
                 extracurricularActivities && (
                     <div
@@ -348,28 +426,21 @@ function Temp3({ design, resumeSettings = {}, data }) {
         }} />
     );
 
-    // Helper for contact row - matches the image design
-    const ContactRow = ({ phone, email, address, portfolio }) => (
+    // Helper for contact row
+    const ContactRow = ({ phone, email, address }) => (
         <div style={{
             display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            fontSize: baseFontSize - 1,
-            color: '#666',
-            marginBottom: 24,
-            marginTop: 16,
-            fontWeight: 400,
-            maxWidth: '100%',
+            justifyContent: 'center',
+            gap: 48,
+            fontSize: baseFontSize,
+            color: accentGreen,
+            marginBottom: 18,
+            marginTop: 8,
+            fontWeight: 500,
         }}>
-            <div style={{ flex: 1 }}>
-                <div style={{ marginBottom: 4, fontWeight: 600, color: '#000' }}>CONTACT</div>
-                {phone && <div style={{ marginBottom: 2 }}>Phone: {phone}</div>}
-                {email && <div>Email: {email}</div>}
-            </div>
-            <div style={{ flex: 1, textAlign: 'right' }}>
-                {address && <div style={{ marginBottom: 2 }}>Address: {address}</div>}
-                {portfolio && <div>Portfolio: {portfolio}</div>}
-            </div>
+            {phone && <span>{phone}</span>}
+            {email && <span>{email}</span>}
+            {address && <span>{address}</span>}
         </div>
     );
 
@@ -379,110 +450,235 @@ function Temp3({ design, resumeSettings = {}, data }) {
         <div
             onClick={handleDeselectAll}
             style={{
-                width: 940,
-                fontFamily: fontStyle || 'Arial, sans-serif',
+                width: 938,
+                fontFamily: bodyFont,
                 fontSize: baseFontSize,
                 background: '#fff',
                 minHeight: 1000,
                 margin: '0 auto',
                 boxShadow: '0 2px 16px 0 rgba(0,0,0,0.10)',
-                padding: `${2 + (pageMargins || 2) * 8}px ${2 + (pageMargins || 2) * 10}px`,
+                padding: '40px 48px',
+                borderRadius: 8,
                 position: 'relative',
+                border: '2px solid #2ca58d',
             }}
         >
-            {/* Personal Information Section using temp1 component */}
-            <PersonalInformation
-                personalInformation={personalInformation}
-                image={image}
-                templateId="temp3"
-                sectionStyle={{
-                    fontSize: baseFontSize,
-                    fontFamily: fontStyle || 'Arial, sans-serif',
-                    color: '#000',
-                    spacing: sectionSpacing,
-                    primaryColor: headingColor,
-                    secondaryColor: dividerColor,
-                    nameStyle: {
-                        fontFamily: 'Georgia, serif',
-                        fontSize: 28,
-                        fontWeight: 700,
-                        color: '#000',
-                        letterSpacing: 1,
-                        textAlign: 'center',
-                        marginBottom: 6
-                    },
-                    jobTitleStyle: {
-                        fontSize: 16,
-                        color: '#000',
-                        fontWeight: 400,
-                        textAlign: 'center',
-                        marginBottom: 16
-                    }
-                }}
-                onImageUpload={handleImageChange}
-                onImageClick={handleImageClick}
-                fileInputRef={fileInputRef}
-            />
+            {/* Name and Title */}
+            <div style={{ textAlign: 'center', marginBottom: 8 }}>
+                <div style={{ fontFamily: nameFont, fontWeight: 700, fontSize: 32, color: '#222', letterSpacing: 1 }}>{personalInformation?.firstName || ''} {personalInformation?.lastName || ''}</div>
+                <div style={{ fontSize: 18, color: accentGreen, fontWeight: 600, marginTop: 2 }}>{personalInformation?.jobTitle || ''}</div>
+            </div>
 
-            {/* Summary Section */}
+            {/* Summary Section - Only show if summary exists */}
             {summaryText !== null && (
+                <Summary
+                    ref={summaryRef}
+                    summaryText={summaryText}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
+                    sectionStyle={{
+                        ...tempStyle.summarySection,
+                        primaryColor: primary,
+                        secondaryColor: secondary,
+                        fontSize: baseFontSize,
+                        spacing: sectionSpacing,
+                    }}
+                />
+            )}
+            {/* Always show Personal Information, pass novalue if empty */}
+            {/* Personal Information section (editable, like Temp1) */}
+            <SectionWrapper
+                sectionKey="personalInformation"
+                spacing={sectionSpacing}
+                childRef={personalInformationRef}
+                toolbar={{
+                    add: (e) => {
+                        e.stopPropagation();
+                        const comp = personalInformationRef.current;
+                        comp && comp.addEntry && comp.addEntry();
+                    },
+                    delete: (e) => {
+                        e.stopPropagation();
+                        const comp = personalInformationRef.current;
+                        comp && comp.deleteEntry && comp.deleteEntry();
+                    },
+                    moveUp: (e) => {
+                        e.stopPropagation();
+                        const comp = personalInformationRef.current;
+                        comp && comp.moveUp && comp.moveUp();
+                    },
+                    moveDown: (e) => {
+                        e.stopPropagation();
+                        const comp = personalInformationRef.current;
+                        comp && comp.moveDown && comp.moveDown();
+                    },
+                }}
+            >
+                <PersonalInformation
+                    ref={personalInformationRef}
+                    personalInformation={isEmptyResume ? { novalue: true } : personalInformation}
+                    sectionNames={sectionNames}
+                    originalData={originalData}
+                    sectionStyle={{
+                        backgroundColor: '#f9f9f9',
+                        color: accentGreen,
+                        fontSize: baseFontSize,
+                        spacing: sectionSpacing,
+                        border: `1px solid ${accentGreen}`,
+                        borderRadius: 8,
+                        primaryColor: primary,
+                        // Add any other styles specific to Temp3
+                    }}
+                />
+            </SectionWrapper>
+            {/* Education */}
+            {educationList && (
                 <SectionWrapper
-                    sectionKey="summary"
+                    sectionKey="education"
                     spacing={sectionSpacing}
-                    childRef={summaryRef}
+                    childRef={educationRef}
                     toolbar={{
                         add: (e) => {
                             e.stopPropagation();
-                            const comp = summaryRef.current;
+                            const comp = educationRef.current;
                             comp && comp.addEntry && comp.addEntry();
                         },
                         delete: (e) => {
                             e.stopPropagation();
-                            const comp = summaryRef.current;
+                            const comp = educationRef.current;
                             comp && comp.deleteEntry && comp.deleteEntry();
                         },
                         moveUp: (e) => {
                             e.stopPropagation();
-                            const comp = summaryRef.current;
+                            const comp = educationRef.current;
                             comp && comp.moveUp && comp.moveUp();
                         },
                         moveDown: (e) => {
                             e.stopPropagation();
-                            const comp = summaryRef.current;
+                            const comp = educationRef.current;
                             comp && comp.moveDown && comp.moveDown();
                         },
                     }}
                 >
                     <div>
-                        {/* <SectionHeading>Summary</SectionHeading> */}
-                        <Summary
-                            templateId="temp3"
-                            ref={summaryRef}
-                            summaryText={summaryText}
+                        <SectionHeading>Education</SectionHeading>
+                        <Education
+                            ref={educationRef}
+                            educationList={educationList}
                             sectionNames={sectionNames}
                             originalData={originalData}
-                            // sectionStyle={{
-                            //     fontSize: baseFontSize,
-                            //     fontFamily: bodyFont,
-                            //     color: '#444',
-                            //     lineHeight: 1.6,
-                            //     spacing: sectionSpacing,
-                            //     primaryColor: headingColor,
-                            //     secondaryColor: dividerColor,
-                            //     headingVisible: false, // Hide default heading since we use SectionHeading
-                            //     backgroundColor: 'transparent',
-                            // }}
                             sectionStyle={{
                                 fontSize: baseFontSize,
-                                fontFamily: fontStyle || 'Arial, sans-serif',
-                                color: '#333',
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
                                 spacing: sectionSpacing,
                             }}
                         />
                     </div>
                 </SectionWrapper>
             )}
-
+            {/* Research Experience */}
+            {experienceList && (
+                <SectionWrapper
+                    sectionKey="experience"
+                    spacing={sectionSpacing}
+                    childRef={experienceRef}
+                    toolbar={{
+                        add: (e) => {
+                            e.stopPropagation();
+                            const comp = experienceRef.current;
+                            comp && comp.addEntry && comp.addEntry();
+                        },
+                        delete: (e) => {
+                            e.stopPropagation();
+                            const comp = experienceRef.current;
+                            comp && comp.deleteEntry && comp.deleteEntry();
+                        },
+                        moveUp: (e) => {
+                            e.stopPropagation();
+                            const comp = experienceRef.current;
+                            comp && comp.moveUp && comp.moveUp();
+                        },
+                        moveDown: (e) => {
+                            e.stopPropagation();
+                            const comp = experienceRef.current;
+                            comp && comp.moveDown && comp.moveDown();
+                        },
+                    }}
+                >
+                    <div>
+                        <SectionHeading>Research Experience</SectionHeading>
+                        <Experience
+                            ref={experienceRef}
+                            experienceList={experienceList}
+                            templateId="temp3"
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            sectionStyle={{
+                                fontSize: baseFontSize,
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </div>
+                </SectionWrapper>
+            )}
+            {/* Projects */}
+            {projectsList && (
+                <SectionWrapper
+                    sectionKey="projects"
+                    spacing={sectionSpacing}
+                    childRef={projectsRef}
+                    toolbar={{
+                        add: (e) => {
+                            e.stopPropagation();
+                            const comp = projectsRef.current;
+                            comp && comp.addEntry && comp.addEntry();
+                        },
+                        delete: (e) => {
+                            e.stopPropagation();
+                            const comp = projectsRef.current;
+                            comp && comp.deleteEntry && comp.deleteEntry();
+                        },
+                        moveUp: (e) => {
+                            e.stopPropagation();
+                            const comp = projectsRef.current;
+                            comp && comp.moveUp && comp.moveUp();
+                        },
+                        moveDown: (e) => {
+                            e.stopPropagation();
+                            const comp = projectsRef.current;
+                            comp && comp.moveDown && comp.moveDown();
+                        },
+                    }}
+                >
+                    <div>
+                        <SectionHeading>Projects</SectionHeading>
+                        <Projects
+                            ref={projectsRef}
+                            projectsList={projectsList}
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            sectionStyle={{
+                                fontSize: baseFontSize,
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </div>
+                </SectionWrapper>
+            )}
             {/* Skills Section */}
             {skillsList && (
                 <SectionWrapper
@@ -512,240 +708,140 @@ function Temp3({ design, resumeSettings = {}, data }) {
                         },
                     }}
                 >
-                    <div>
-                        <Skills
-                            templateId="temp3"
-                            ref={skillsRef}
-                            skillsList={skillsList}
-                            sectionNames={sectionNames}
-                            sectionStyle={{
-                                fontSize: baseFontSize,
-                                fontFamily: bodyFont,
-                                color: '#444',
-                                lineHeight: 1.6,
-                                spacing: sectionSpacing,
-                                primaryColor: headingColor,
-                                secondaryColor: dividerColor,
-                                backgroundColor: 'transparent',
-                            }}
-                        />
-                    </div>
-                </SectionWrapper>
-            )}
-
-            {/* Horizontal Divider */}
-            {/* <Divider /> */}
-
-            {/* Professional Experience Section */}
-            {experienceList && (
-                <SectionWrapper
-                    sectionKey="experience"
-                    spacing={sectionSpacing}
-                    childRef={experienceRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = experienceRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = experienceRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = experienceRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = experienceRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                        settingsOptions: [
-                            { key: 'showPosition', label: 'Position' },
-                            { key: 'showCompany', label: 'Company' },
-                            { key: 'showLocation', label: 'Location' },
-                            { key: 'showDates', label: 'Dates' },
-                            { key: 'showResponsibilities', label: 'Responsibilities' },
-                            { key: 'showAchievements', label: 'Achievements' },
-                        ],
-                        onSettingsChange: (nextSettings) => {
-                            const comp = experienceRef.current;
-                            comp && comp.handleToggleSetting && comp.handleToggleSetting(nextSettings);
-                        },
-                        initialSettingsValues: {
-                            showPosition: resumeData?.experienceSectionSettings?.showPosition !== false,
-                            showCompany: resumeData?.experienceSectionSettings?.showCompany !== false,
-                            showLocation: resumeData?.experienceSectionSettings?.showLocation !== false,
-                            showDates: resumeData?.experienceSectionSettings?.showDates !== false,
-                            showResponsibilities: resumeData?.experienceSectionSettings?.showResponsibilities !== false,
-                            showAchievements: resumeData?.experienceSectionSettings?.showAchievements !== false,
-                        },
-                    }}
-                >
-                    <div>
-                        <Experience
-                            templateId="temp3"
-                            ref={experienceRef}
-                            experienceList={experienceList}
-                            sectionNames={sectionNames}
-                            sectionStyle={{
-                                fontSize: baseFontSize,
-                                color: '#222',
-                                fontFamily: fontStyle || 'Arial, sans-serif',
-                                primaryColor: headingColor,
-                                secondaryColor: dividerColor,
-                                spacing: sectionSpacing,
-                            }}
-                        />
-                    </div>
-                </SectionWrapper>
-            )}
-            {/* Education Section */}
-            {educationList && (
-                // <SectionWrapper
-                //     sectionKey="education"
-                //     spacing={sectionSpacing}
-                //     childRef={educationRef}
-                //     toolbar={{
-                //         add: (e) => {
-                //             e.stopPropagation();
-                //             const comp = educationRef.current;
-                //             comp && comp.addEntry && comp.addEntry();
-                //         },
-                //         delete: (e) => {
-                //             e.stopPropagation();
-                //             const comp = educationRef.current;
-                //             comp && comp.deleteEntry && comp.deleteEntry();
-                //         },
-                //         moveUp: (e) => {
-                //             e.stopPropagation();
-                //             const comp = educationRef.current;
-                //             comp && comp.moveUp && comp.moveUp();
-                //         },
-                //         moveDown: (e) => {
-                //             e.stopPropagation();
-                //             const comp = educationRef.current;
-                //             comp && comp.moveDown && comp.moveDown();
-                //         },
-                //     }}
-                // >
-                <Education
-                    ref={educationRef}
-                    educationList={educationList}
-                    templateId="temp3"
-                    sectionNames={sectionNames}
-                    originalData={originalData}
-                    sectionStyle={{
-                        fontSize: baseFontSize,
-                        fontFamily: fontStyle || 'Arial, sans-serif',
-                        primaryColor: headingColor,
-                        secondaryColor: dividerColor,
-                        spacing: sectionSpacing,
-                    }}
-                />
-                // </SectionWrapper>
-            )}
-
-            {/* Projects Section */}
-            {projectsList && (
-                <Projects
-                    ref={projectsRef}
-                    projectsList={projectsList}
-                    templateId="temp3"
-                    sectionNames={sectionNames}
-                    sectionStyle={{
-                        fontSize: baseFontSize,
-                        fontFamily: bodyFont,
-                        primaryColor: headingColor,
-                        secondaryColor: dividerColor,
-                        spacing: sectionSpacing,
-                    }}
-                />
-            )}
-
-            {/* Certifications Section */}
-            {certificationsList && (
-                <Certifications
-                    ref={certificationsRef}
-                    certificationsList={certificationsList}
-                    templateId="temp3"
-                    sectionNames={sectionNames}
-                    sectionStyle={{
-                        fontSize: baseFontSize,
-                        fontFamily: fontStyle || 'Arial, sans-serif',
-                        primaryColor: headingColor,
-                        secondaryColor: dividerColor,
-                        spacing: sectionSpacing,
-                    }}
-                />
-            )}
-
-            {/* Awards Section */}
-            {awardsList !== null && (
-                <Awards
-                    ref={awardsRef}
-                    awards={awardsList}
-                    templateId="temp3"
-                    sectionNames={sectionNames}
-                    sectionStyle={{
-                        fontSize: baseFontSize,
-                        fontFamily: bodyFont,
-                        primaryColor: headingColor,
-                        secondaryColor: dividerColor,
-                        spacing: sectionSpacing,
-                    }}
-                />
-            )}
-
-            {/* Interests Section */}
-            {interestsList && (
-                <SectionWrapper
-                    sectionKey="interests"
-                    spacing={sectionSpacing}
-                    childRef={interestsRef}
-                    toolbar={{
-                        add: (e) => {
-                            e.stopPropagation();
-                            const comp = interestsRef.current;
-                            comp && comp.addEntry && comp.addEntry();
-                        },
-                        delete: (e) => {
-                            e.stopPropagation();
-                            const comp = interestsRef.current;
-                            comp && comp.deleteEntry && comp.deleteEntry();
-                        },
-                        moveUp: (e) => {
-                            e.stopPropagation();
-                            const comp = interestsRef.current;
-                            comp && comp.moveUp && comp.moveUp();
-                        },
-                        moveDown: (e) => {
-                            e.stopPropagation();
-                            const comp = interestsRef.current;
-                            comp && comp.moveDown && comp.moveDown();
-                        },
-                    }}
-                >
-                    <Interests
-                        templateId="temp3"
-                        ref={interestsRef}
-                        interestsList={interestsList}
+                    <Skills
+                        ref={skillsRef}
+                        skillsList={skillsList}
                         sectionNames={sectionNames}
+                        originalData={originalData}
+                        templateId="temp3"
+                        heading="KEY SKILLS"
                         sectionStyle={{
                             fontSize: baseFontSize,
-                            fontFamily: bodyFont,
-                            primaryColor: headingColor,
-                            secondaryColor: dividerColor,
+                            color: '#222',
+                            marginBottom: 8,
+                            fontWeight: 500,
+                            primaryColor: primary,
+                            secondaryColor: secondary,
                             spacing: sectionSpacing,
                         }}
                     />
                 </SectionWrapper>
             )}
 
-            {/* Languages Section */}
+            {/* Notable Awards */}
+            {awardsList && (
+                <SectionWrapper
+                    sectionKey="awards"
+                    spacing={sectionSpacing}
+                    childRef={awardsRef}
+                    toolbar={{
+                        add: (e) => {
+                            e.stopPropagation();
+                            const comp = awardsRef.current;
+                            comp && comp.addEntry && comp.addEntry();
+                        },
+                        delete: (e) => {
+                            e.stopPropagation();
+                            const comp = awardsRef.current;
+                            comp && comp.deleteEntry && comp.deleteEntry();
+                        },
+                        moveUp: (e) => {
+                            e.stopPropagation();
+                            const comp = awardsRef.current;
+                            comp && comp.moveUp && comp.moveUp();
+                        },
+                        moveDown: (e) => {
+                            e.stopPropagation();
+                            const comp = awardsRef.current;
+                            comp && comp.moveDown && comp.moveDown();
+                        },
+                        settingsOptions: [
+                            { key: 'showTitle', label: 'Title', defaultValue: true },
+                            { key: 'showAwarder', label: 'Awarder', defaultValue: true },
+                            { key: 'showDate', label: 'Date', defaultValue: true },
+                            { key: 'showSummary', label: 'Summary', defaultValue: true },
+                        ],
+                    }}
+                >
+                    <div>
+                        <SectionHeading>Notable Awards</SectionHeading>
+                        <Awards
+                            ref={awardsRef}
+                            awardsList={awardsList}
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            sectionStyle={{
+                                fontSize: baseFontSize,
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </div>
+                </SectionWrapper>
+            )}
+
+            {/* Certifications */}
+            {certificationsList && (
+                <SectionWrapper
+                    sectionKey="certifications"
+                    spacing={sectionSpacing}
+                    childRef={certificationsRef}
+                    toolbar={{
+                        add: (e) => {
+                            e.stopPropagation();
+                            const comp = certificationsRef.current;
+                            comp && comp.addEntry && comp.addEntry();
+                        },
+                        delete: (e) => {
+                            e.stopPropagation();
+                            const comp = certificationsRef.current;
+                            comp && comp.deleteEntry && comp.deleteEntry();
+                        },
+                        moveUp: (e) => {
+                            e.stopPropagation();
+                            const comp = certificationsRef.current;
+                            comp && comp.moveUp && comp.moveUp();
+                        },
+                        moveDown: (e) => {
+                            e.stopPropagation();
+                            const comp = certificationsRef.current;
+                            comp && comp.moveDown && comp.moveDown();
+                        },
+                        settingsOptions: [
+                            { key: 'showName', label: 'Name' },
+                            { key: 'showAuthority', label: 'Authority' },
+                            { key: 'showDate', label: 'Date' },
+                            { key: 'showDescription', label: 'Description' },
+                        ],
+                    }}
+                >
+                    <div>
+                        <SectionHeading>Certifications</SectionHeading>
+                        <Certifications
+                            ref={certificationsRef}
+                            projectsList={certificationsList}
+                            templateId="temp3"
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            sectionStyle={{
+                                fontSize: baseFontSize,
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </div>
+                </SectionWrapper>
+            )}
+
+            {/* Languages */}
             {languages && (
                 <SectionWrapper
                     sectionKey="languages"
@@ -774,23 +870,78 @@ function Temp3({ design, resumeSettings = {}, data }) {
                         },
                     }}
                 >
-                    <Languages
-                        templateId="temp3"
-                        ref={languagesRef}
-                        languages={languages}
-                        sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: bodyFont,
-                            primaryColor: headingColor,
-                            secondaryColor: dividerColor,
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <div>
+                        <SectionHeading>Languages</SectionHeading>
+                        <Languages
+                            ref={languagesRef}
+                            languages={languages}
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            sectionStyle={{
+                                fontSize: baseFontSize,
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </div>
                 </SectionWrapper>
             )}
 
-            {/* Extracurricular Activities Section */}
+            {/* Interests */}
+            {interestsList && (
+                <SectionWrapper
+                    sectionKey="interests"
+                    spacing={sectionSpacing}
+                    childRef={interestsRef}
+                    toolbar={{
+                        add: (e) => {
+                            e.stopPropagation();
+                            const comp = interestsRef.current;
+                            comp && comp.addEntry && comp.addEntry();
+                        },
+                        delete: (e) => {
+                            e.stopPropagation();
+                            const comp = interestsRef.current;
+                            comp && comp.deleteEntry && comp.deleteEntry();
+                        },
+                        moveUp: (e) => {
+                            e.stopPropagation();
+                            const comp = interestsRef.current;
+                            comp && comp.moveUp && comp.moveUp();
+                        },
+                        moveDown: (e) => {
+                            e.stopPropagation();
+                            const comp = interestsRef.current;
+                            comp && comp.moveDown && comp.moveDown();
+                        },
+                    }}
+                >
+                    <div>
+                        <SectionHeading>Interests</SectionHeading>
+                        <Interests
+                            ref={interestsRef}
+                            interestsList={interestsList}
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            sectionStyle={{
+                                fontSize: baseFontSize,
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </div>
+                </SectionWrapper>
+            )}
+
+            {/* Extracurricular Activities */}
             {extracurricularActivities && (
                 <SectionWrapper
                     sectionKey="extracurricularActivities"
@@ -819,23 +970,29 @@ function Temp3({ design, resumeSettings = {}, data }) {
                         },
                     }}
                 >
-                    <ExtracurricularActivities
-                        ref={extracurricularActivitiesRef}
-                        extracurricularActivities={extracurricularActivities}
-                        sectionNames={sectionNames}
-                        templateId="temp3"
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: bodyFont,
-                            primaryColor: headingColor,
-                            secondaryColor: dividerColor,
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <div>
+                        <SectionHeading>Extracurricular Activities</SectionHeading>
+                        <ExtracurricularActivities
+                            ref={extracurricularActivitiesRef}
+                            extracurricularActivities={extracurricularActivities}
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            templateId="temp3"
+                            sectionStyle={{
+                                fontSize: baseFontSize,
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </div>
                 </SectionWrapper>
             )}
 
-            {/* Social Works Section */}
+            {/* Social Works */}
             {socialWorks && (
                 <SectionWrapper
                     sectionKey="socialWorks"
@@ -864,37 +1021,82 @@ function Temp3({ design, resumeSettings = {}, data }) {
                         },
                     }}
                 >
-                    <SocialWorks
-                        templateId="temp3"
-                        ref={socialWorksRef}
-                        socialWorks={socialWorks}
-                        sectionNames={sectionNames}
-                        sectionStyle={{
-                            fontSize: baseFontSize,
-                            fontFamily: bodyFont,
-                            primaryColor: headingColor,
-                            secondaryColor: dividerColor,
-                            spacing: sectionSpacing,
-                        }}
-                    />
+                    <div>
+                        <SectionHeading>Social Works</SectionHeading>
+                        <SocialWorks
+                            templateId="temp3"
+                            ref={socialWorksRef}
+                            socialWorks={socialWorks}
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            sectionStyle={{
+                                fontSize: baseFontSize,
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </div>
                 </SectionWrapper>
             )}
 
-            {/* References Section */}
+            {/* References */}
             {referencesList && (
-                <References
-                    ref={referencesRef}
-                    references={referencesList}
-                    templateId="temp3"
-                    sectionNames={sectionNames}
-                    sectionStyle={{
-                        fontSize: baseFontSize,
-                        fontFamily: bodyFont,
-                        primaryColor: headingColor,
-                        secondaryColor: dividerColor,
-                        spacing: sectionSpacing,
+                <SectionWrapper
+                    sectionKey="references"
+                    spacing={sectionSpacing}
+                    childRef={referencesRef}
+                    toolbar={{
+                        add: (e) => {
+                            e.stopPropagation();
+                            const comp = referencesRef.current;
+                            comp && comp.addEntry && comp.addEntry();
+                        },
+                        delete: (e) => {
+                            e.stopPropagation();
+                            const comp = referencesRef.current;
+                            comp && comp.deleteEntry && comp.deleteEntry();
+                        },
+                        moveUp: (e) => {
+                            e.stopPropagation();
+                            const comp = referencesRef.current;
+                            comp && comp.moveUp && comp.moveUp();
+                        },
+                        moveDown: (e) => {
+                            e.stopPropagation();
+                            const comp = referencesRef.current;
+                            comp && comp.moveDown && comp.moveDown();
+                        },
+                        settingsOptions: [
+                            { key: 'showName', label: 'Name' },
+                            { key: 'showPosition', label: 'Position' },
+                            { key: 'showCompany', label: 'Company' },
+                            { key: 'showContact', label: 'Contact' },
+                        ],
                     }}
-                />
+                >
+                    <div>
+                        <SectionHeading>References</SectionHeading>
+                        <References
+                            ref={referencesRef}
+                            referencesList={referencesList}
+                            sectionNames={sectionNames}
+                            originalData={originalData}
+                            sectionStyle={{
+                                fontSize: baseFontSize,
+                                color: '#222',
+                                marginBottom: 8,
+                                fontWeight: 500,
+                                primaryColor: primary,
+                                secondaryColor: secondary,
+                                spacing: sectionSpacing,
+                            }}
+                        />
+                    </div>
+                </SectionWrapper>
             )}
         </div>
     );

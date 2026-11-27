@@ -118,7 +118,7 @@ const SkillItem = ({
           ref={editableRef}
           contentEditable
           suppressContentEditableWarning
-          data-placeholder={(!keyword || keyword.trim() === '') ? "Enter skill" : undefined}
+          data-placeholder="Enter skill"
           onFocus={onFocus}
           onInput={onInput}
           onBlur={onBlur}
