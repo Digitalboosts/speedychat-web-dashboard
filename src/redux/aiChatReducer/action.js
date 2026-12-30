@@ -7,6 +7,16 @@ import axios from 'axios';
 
 import * as types from './actionType';
 import { logger } from 'src/utils/logger';
+import {
+  toHeading,
+  parseHistory,
+  toApiMessage,
+  toStoredIndex,
+  confirmNewChat,
+  findConversationPosition,
+} from 'src/utils/chat-history';
+
+import { accessTokenFromRefresh } from '../authReducer/action';
 
 // import config from '../../../../config/index';
 const API_KEY = import.meta.env.VITE_API_BASE_URL;
@@ -163,30 +173,106 @@ export const updateRemainingChatLimit = (payload, token) => (dispatch) => {
     });
 };
 
-// GET ALLCHAT HISTORY
-export const getAllChatHistory = (token) => async (dispatch) => {
-  // logger.log('token:', token);
+// Runs a request with the current access token. On a 401 the token is refreshed once; if that
+// fails, the original 401 is thrown and the caller sends the user to login.
+// Pass accessToken only right after login, when the store may not have the token yet.
+const withAccessToken = (send, accessToken) => async (dispatch, getState) => {
+  const token = accessToken ? { access: accessToken } : getState().AuthReducer.token;
+  if (!token?.access) throw new Error('Not logged in');
 
+  try {
+    return await send(token);
+  } catch (error) {
+    if (error.response?.status !== 401 || !token.refresh) throw error;
+    const newToken = await dispatch(accessTokenFromRefresh(token.refresh)).catch(() => null);
+    if (!newToken?.access) throw error;
+    return send(newToken);
+  }
+};
+
+const requestHistory = (params, accessToken) =>
+  withAccessToken(async (token) => {
+    const response = await axios.get(`${API_KEY}get/chat/history_by_id`, {
+      params,
+      headers: { Authorization: `Bearer ${token.access}` },
+    });
+    return parseHistory(response.data);
+  }, accessToken);
+
+// GET ALL CHAT HISTORY (newest first). Resolves to the list of conversations.
+export const getAllChatHistory = (accessToken) => async (dispatch) => {
   dispatch({ type: types.GET_CHAT_HISTORY_REQUEST });
 
   try {
-    const response = await axios.get(`${API_KEY}get/chat/history_by_id`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    logger.log('chatHistory Response:', response);
-    logger.log('chatHistory Response:', response.data.msg);
-    dispatch({
-      type: types.GET_CHAT_HISTORY_SUCCESS,
-      payload: response.data.msg,
-    });
-    return response;
+    const history = await dispatch(requestHistory({}, accessToken));
+    dispatch({ type: types.GET_CHAT_HISTORY_SUCCESS, payload: history });
+    return history[0]?.chat_data ?? [];
   } catch (err) {
-    // logger.log('chatHistory Response:', err);
     dispatch({ type: types.GET_CHAT_HISTORY_FAILURE, payload: err });
     throw err;
   }
+};
+
+// GET ONE CONVERSATION. Resolves to undefined when it does not exist.
+export const getChatByContextId = (contextId) => async (dispatch) => {
+  const history = await dispatch(requestHistory({ context_id: contextId }));
+  return history[0]?.chat_data[0];
+};
+
+const flushConversation = (conversation) => async (dispatch) => {
+  if (!conversation.unsaved.length) return;
+
+  // The save index is only valid for the latest full list.
+  const chatData = await dispatch(getAllChatHistory());
+
+  if (conversation.unconfirmed) {
+    confirmNewChat(chatData, conversation);
+    if (!conversation.unsaved.length) return;
+  }
+
+  const count = conversation.unsaved.length;
+  const isNewChat = !conversation.chat;
+  const payload = { chat_response: JSON.stringify(conversation.unsaved.map(toApiMessage)) };
+
+  if (isNewChat) {
+    payload.chat_heading = toHeading(conversation.unsaved[0].question);
+  } else {
+    const position = findConversationPosition(chatData, conversation);
+    if (position === -1) throw new Error('Conversation not found');
+    payload.chat_data_index = toStoredIndex(chatData, position);
+  }
+
+  const { data } = await dispatch(withAccessToken((token) => dispatch(newChat(payload, token))));
+
+  // A successful save returns a 24-character ID, anything else is an error text.
+  if (!/^[a-f0-9]{24}$/i.test(data?.msg ?? '')) {
+    throw new Error(data?.msg || 'Could not save chat');
+  }
+
+  if (isNewChat) {
+    conversation.unconfirmed = {
+      count,
+      heading: payload.chat_heading,
+      knownIds: chatData.map((chat) => chat.context_id),
+    };
+    if (!confirmNewChat(await dispatch(getAllChatHistory()), conversation)) {
+      throw new Error('The chat was not saved');
+    }
+    return;
+  }
+
+  conversation.unsaved = conversation.unsaved.slice(count);
+  // The message is stored at this point, so a failed refresh is not a failed save.
+  await dispatch(getAllChatHistory()).catch(() => {});
+};
+
+// SAVE CONVERSATION. Saves run one at a time; messages that fail stay in `unsaved` and are
+// sent again with the next save.
+let saveQueue = Promise.resolve();
+export const saveConversation = (conversation) => (dispatch) => {
+  const save = saveQueue.then(() => dispatch(flushConversation(conversation)));
+  saveQueue = save.catch(() => {});
+  return save;
 };
 
 // GET HUMANIZED CONTENT HISTORY

@@ -40,6 +40,8 @@ import {
   getUploadedFilesList,
   uploadFile,
   getAllChatHistory,
+  saveConversation,
+  getChatByContextId,
   getRemainingChatLimit,
 } from 'src/redux/aiChatReducer/action';
 
@@ -63,13 +65,22 @@ import { FileManagerShareDialog } from 'src/sections/file-manager/file-manager-s
 // Import actions related to the chat feature
 import { makeHumanizedContent } from 'src/redux/aiToolsReducer/action';
 import { getAllAiModels } from 'src/redux/aiAssistantReducer/action';
-import { walletBalance, walletTransactionHistory } from 'src/redux/authReducer/action';
+import { logoutAction, walletBalance, walletTransactionHistory } from 'src/redux/authReducer/action';
 import ModelChangeDropdown from 'src/components/modelChangeDropdown/ModelChangeDropdown';
 
 // Import utility functions
 import { markdownToHtml, markdownToPlainText } from 'src/utils/markdown-to-html';
 import { detectLanguage, extractCodeData } from 'src/utils/codeHelpers';
 import { extractCodeFromAnswer } from 'src/utils/extract-code-from-answer';
+import {
+  parseHistory,
+  toStoredIndex,
+  getChatRouteId,
+  SYSTEM_QUESTION,
+  createConversation,
+  findPositionByRouteId,
+  findConversationPosition,
+} from 'src/utils/chat-history';
 
 // ICONS
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
@@ -125,15 +136,13 @@ export function ChatView() {
   };
 
   // Refs and hooks
-  const currentMessageRef = useRef('');
-  const latestMessagesRef = useRef([]);
+  const conversationRef = useRef(createConversation());
+  const pendingRef = useRef(null); // exchange whose answer is still streaming
   const navigate = useNavigate();
   const location = useLocation();
   const { id, shareId, chatId } = useParams();
-  const lastIdRef = useRef(null);
-  const previousId = useRef(null);
-  const [isSharedChat, setIsSharedChat] = useState(false);
-  const [sharedChatData, setSharedChatData] = useState(null);
+  const isSharedChat = Boolean(shareId);
+  const [saveCount, setSaveCount] = useState(0); // re-renders after a save updates conversationRef
   // Utility hooks
   const roomNav = useCollapseNav();
   const conversationsNav = useCollapseNav();
@@ -156,7 +165,6 @@ export function ChatView() {
   const [recipients, setRecipients] = useState([]);
   const [isTyping, setIsTyping] = useState(false);
   const [userInput, setUserInput] = useState('');
-  const [newMessages, setNewMessages] = useState([]);
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState('');
   const [socket, setSocket] = useState(null);
@@ -293,68 +301,87 @@ export function ChatView() {
     saveState();
   }, [dailyMessagesLeft, paidMessagesLeft, allMessage]);
 
-  // Function to set up IDs
-  const idsetupfunction = (id_data) => {
-    if (lastIdRef.current === null) {
-      previousId.current = null;
-      lastIdRef.current = id_data;
-    } else {
-      previousId.current = lastIdRef.current;
-      lastIdRef.current = id_data;
+  const chatData = allChatHistory?.[0]?.chat_data ?? [];
+  const activePosition = findConversationPosition(chatData, conversationRef.current);
+
+  const handleHistoryError = (error, fallbackMessage) => {
+    logger.error(fallbackMessage, error);
+    if (error?.response?.status === 401) {
+      dispatch(logoutAction());
+      setAuthModalVisible(true);
+      toast.error('Your session has expired. Please log in again.', { id: 'chat-history' });
+      return;
     }
-    // logger.log('ID Setup - Previous ID:', previousId.current, 'Current ID:', lastIdRef.current);
+    toast.error(fallbackMessage, { id: 'chat-history' });
+  };
+
+  const saveChat = async (conversation) => {
+    try {
+      await dispatch(saveConversation(conversation));
+    } catch (error) {
+      handleHistoryError(error, 'This chat could not be saved. It will be retried with your next message.');
+    } finally {
+      setSaveCount((count) => count + 1);
+    }
   };
 
   // Function to fetch shared chat history
-  const fetchSharedChatHistory = async (chatDataIndex, chatIdParam) => {
+  const fetchSharedChatHistory = async (conversation) => {
     try {
-      const url = `${API_KEY}get/chat/history_by_id?chat_id=${chatIdParam}&context_id=${chatDataIndex}`;
+      const url = `${API_KEY}get/chat/history_by_id?chat_id=${chatId}&context_id=${shareId}`;
       const response = await axios.get(url, {
         headers: { Authorization: `Bearer ${isAuth ? token?.access : freeToken}` },
       });
-      logger.log('Shared Chat History Response:', response.data);
-      if (response.data && response.data.msg && response.data.msg.length > 0) {
-        const sharedData = response.data.msg[0];
-        setSharedChatData(sharedData);
-
-        // Extract chat responses from the shared data
-        if (sharedData.chat_data && sharedData.chat_data.length > 0) {
-          const chatData = sharedData.chat_data[0];
-          if (chatData.chat_response) {
-            setMessages(chatData.chat_response);
-            setNewMessages(chatData.chat_response);
-            latestMessagesRef.current = [];
-          }
-        }
+      const sharedMessages = parseHistory(response.data)[0]?.chat_data[0]?.chat_response;
+      if (sharedMessages && conversationRef.current === conversation && !conversation.touched) {
+        // Continuing someone else's chat saves a copy of it to the user's own history.
+        if (!conversation.chat) conversation.sharedMessages = sharedMessages;
+        setMessages(sharedMessages);
       }
     } catch (error) {
       logger.error('Error fetching shared chat history:', error);
-      // Handle error - maybe show a toast or redirect
     }
   };
 
-  // Detect route change and call the POST API
-  useEffect(() => {
-    idsetupfunction(id);
-    if (previousId.current !== id) {
-      postApiCall();
-      setMessages([]);
-      setNewMessages([]);
-      latestMessagesRef.current = [];
+  const fetchChat = async (conversation) => {
+    try {
+      const chat = await dispatch(getChatByContextId(conversation.chat.context_id));
+      // Ignore the result if the user has moved on or already sent a new message
+      if (conversationRef.current !== conversation || conversation.touched) return;
+      if (chat) {
+        setMessages(chat.chat_response);
+      } else {
+        toast.error('Conversation not found', { id: 'chat-history' });
+      }
+    } catch (error) {
+      if (conversationRef.current === conversation) {
+        handleHistoryError(error, 'Could not load this chat.');
+      }
     }
-  }, [id, location]);
+  };
 
-  // Handle shared chat routes
+  // Open the conversation of the current route
   useEffect(() => {
-    const isSharedRoute = location.pathname.includes('/share/');
-    setIsSharedChat(isSharedRoute);
+    const conversation = createConversation();
+    conversationRef.current = conversation;
+    setMessages([]);
 
-    if (isSharedRoute && shareId && chatId) {
-      // Extract chat_data_index from shareId and use chatId
-      const chatDataIndex = shareId;
-      fetchSharedChatHistory(chatDataIndex, chatId);
+    if (isSharedChat) {
+      if (isAuth && chatId === user?.user_id) conversation.chat = { context_id: shareId };
+      fetchSharedChatHistory(conversation);
+      return;
     }
-  }, [location.pathname, shareId, chatId]);
+    if (!id) return;
+
+    const cachedChat = chatData[findPositionByRouteId(chatData, id)];
+    if (cachedChat) {
+      conversation.chat = cachedChat;
+      setMessages(cachedChat.chat_response);
+    } else if (!/^\d+$/.test(id)) {
+      conversation.chat = { context_id: id };
+    }
+    if (conversation.chat?.context_id) fetchChat(conversation);
+  }, [id, shareId, chatId, location.key]);
 
   useEffect(() => {
     if (messages.length > 0) {
@@ -367,13 +394,13 @@ export function ChatView() {
     ? conversation.participants.filter((participant) => participant.id !== `${user?.id}`)
     : [];
 
-  const flattenedResponses = allChatHistory[0]?.chat_data.flatMap((item, originalIndex) =>
-    item?.chat_response
+  const flattenedResponses = chatData.flatMap((item, originalIndex) =>
+    item.chat_response
       .map((response, subIndex) => ({
         ...response,
         chat_heading: response?.question,
-        created_at: item.created_at.$date,
-        originalIndex,
+        created_at: item.created_at,
+        routeId: getChatRouteId(item, originalIndex),
         subIndex,
       }))
       .filter((response) => response?.humanize_data && response?.humanize_data?.length > 0)
@@ -384,31 +411,24 @@ export function ChatView() {
 
   // Get all the messages(all required state from backend)
   useEffect(() => {
-    const fetchMessages = async () => {
-      if (isAuth) {
-        await dispatch(getAllChatHistory(token?.access));
-      }
-    };
-    fetchMessages();
+    if (!isAuth) return;
+    dispatch(getAllChatHistory()).catch((error) =>
+      handleHistoryError(error, 'Could not load your chat history.')
+    );
   }, [dispatch, isAuth]);
 
-  // Effect to load chat history on mount or id change
+  // Show the stored messages whenever the history changes (after a save, like or humanize)
   useEffect(() => {
-    // Don't load regular chat history if we're in shared chat mode
-    // if (isSharedChat) return;
-
-    if (allChatHistory.length > 0) {
-      const matchedItem = allChatHistory[0]?.chat_data?.find(
-        (item, index) => index === parseInt(id, 10)
-      );
-      if (matchedItem) {
-        // logger.log('chatitem', matchedItem.chat_response);
-        setMessages(matchedItem.chat_response);
-      } else {
-        // logger.log('No matching item found');
-      }
+    const conversation = conversationRef.current;
+    if (!conversation.chat && id) {
+      conversation.chat = chatData[findPositionByRouteId(chatData, id)] ?? null;
     }
-  }, [allChatHistory, id, isSharedChat]);
+    // Never replace messages that are not stored yet
+    if (conversation.unsaved.length || pendingRef.current?.conversation === conversation) return;
+
+    const chat = chatData[findConversationPosition(chatData, conversation)];
+    if (chat) setMessages(chat.chat_response);
+  }, [allChatHistory, saveCount]);
 
   // WebSocket connection setup and message handling
   useEffect(() => {
@@ -416,63 +436,52 @@ export function ChatView() {
     // if (isSharedChat) return;
 
     const newSocket = new WebSocket(wsUrl);
+    let closeAfterResponse = false;
 
     newSocket.onmessage = (event) => {
       const word = event.data;
-      // logger.log('word:', word);
-      setIsTyping(true);
+      const pending = pendingRef.current;
+      if (!pending) return;
 
       if (word !== 'end_of_response') {
-        currentMessageRef.current += word;
-        setMessages((prevMessages) => {
-          const updatedMessages = [...prevMessages];
-          const lastMessageIndex = updatedMessages.length - 1;
-          updatedMessages[lastMessageIndex] = {
-            ...updatedMessages[lastMessageIndex],
-            answer: currentMessageRef.current,
-          };
-
-          return updatedMessages;
-        });
-        setNewMessages((prevNewMessages) => {
-          const updatedNewMessages = [...prevNewMessages];
-          const lastMessageIndex = updatedNewMessages.length - 1;
-          updatedNewMessages[lastMessageIndex].answer = currentMessageRef.current;
-          return updatedNewMessages;
-        });
-      } else if (word === 'end_of_response') {
-        setIsTyping(false);
-        setMessages((prevMessages) => {
-          const updatedMessages = [...prevMessages];
-          const lastMessageIndex = updatedMessages.length - 1;
-          updatedMessages[lastMessageIndex].answer = currentMessageRef.current;
-          return updatedMessages;
-        });
-        setNewMessages((prevNewMessages) => {
-          const updatedNewMessages = [...prevNewMessages];
-          const lastMessageIndex = updatedNewMessages.length - 1;
-          updatedNewMessages[lastMessageIndex].answer = currentMessageRef.current;
-          return updatedNewMessages;
-        });
+        pending.answer += word;
+        // The user may have opened another chat while this answer is streaming
+        if (pending.conversation === conversationRef.current) {
+          const { answer } = pending;
+          setMessages((prevMessages) => [
+            ...prevMessages.slice(0, -1),
+            { ...prevMessages[prevMessages.length - 1], answer },
+          ]);
+        }
+        return;
       }
+
+      pendingRef.current = null;
+      setIsTyping(false);
+      if (pending.save) {
+        pending.conversation.unsaved.push({ question: pending.question, answer: pending.answer });
+        saveChat(pending.conversation);
+      }
+      if (closeAfterResponse) newSocket.close();
+    };
+
+    newSocket.onclose = () => {
+      if (!pendingRef.current) return;
+      pendingRef.current = null;
+      setIsTyping(false);
+      toast.error('The connection was lost before the answer was complete.');
     };
 
     setSocket(newSocket);
     return () => {
-      newSocket.close();
-      idsetupfunction(id);
-      if (chatId && chatId === user?.user_id) {
-        return;
+      // Let a streaming answer finish so the complete exchange is saved
+      if (pendingRef.current) {
+        closeAfterResponse = true;
+      } else {
+        newSocket.close();
       }
-      postApiCall();
     };
-  }, [wsUrl, isSharedChat]);
-
-  // Update latestMessagesRef on newMessages change
-  useEffect(() => {
-    latestMessagesRef.current = newMessages;
-    // logger.log('payloadee22:', newMessages);
-  }, [newMessages]);
+  }, [wsUrl]);
 
   useEffect(() => {
     if (isAuth) {
@@ -549,8 +558,6 @@ export function ChatView() {
       return;
     }
 
-    currentMessageRef.current = '';
-
     // Proceed only if there are remaining free or paid chat limits available
     if (dailyMessagesLeft > 0 || paidMessagesLeft > 0) {
       // Store user request promopt or regenrate request prompt
@@ -585,8 +592,8 @@ export function ChatView() {
           user_id: isAuth ? user.user_id : '',
           shared_user_id: null,
         };
-        if (id) {
-          const chatHistoryIndex = allChatHistory[0]?.chat_data?.length - id - 1;
+        if (id && activePosition !== -1) {
+          const chatHistoryIndex = toStoredIndex(chatData, activePosition);
           userInput.chat_data_index = chatHistoryIndex;
           userInput.user_id = user?.user_id;
           logger.log('chatHistoryIndex', chatHistoryIndex);
@@ -603,8 +610,14 @@ export function ChatView() {
         if (messages.length < 30) {
           // Store the prompts into an array
           setMessages((prevMessages) => [...prevMessages, newMessage]);
-          setNewMessages((prevNewMessages) => [...prevNewMessages, newMessage]);
         }
+        const conversation = conversationRef.current;
+        if (isAuth && conversation.sharedMessages) {
+          conversation.unsaved = [...conversation.sharedMessages];
+          conversation.sharedMessages = null;
+        }
+        conversation.touched = true;
+        pendingRef.current = { ...newMessage, conversation, save: isAuth };
         if (messages.length < 30) {
           socket.send(JSON.stringify(userInput));
         }
@@ -749,16 +762,21 @@ export function ChatView() {
     }
   };
 
-  const checkChatIndexes = (history_data, chatDataIndex, chatResponseIndex) => {
-    if (chatDataIndex <= history_data?.chat_data.length - 1) {
-      if (chatResponseIndex <= history_data?.chat_data[chatDataIndex]?.chat_response.length - 1) {
-        return true;
-      } else {
-        return false;
-      }
-    } else {
-      return false;
+  // Whether the message is already part of the stored chat
+  const isMessageStored = (index) =>
+    index < (chatData[activePosition]?.chat_response.length ?? 0);
+
+  // Change a message that is not stored yet, including the copy waiting to be saved
+  const updateUnsavedMessage = (index, getChanges) => {
+    const { unsaved } = conversationRef.current;
+    const isStreaming = pendingRef.current?.conversation === conversationRef.current;
+    const unsavedIndex = index - (messages.length - unsaved.length - (isStreaming ? 1 : 0));
+    if (unsaved[unsavedIndex]) {
+      unsaved[unsavedIndex] = { ...unsaved[unsavedIndex], ...getChanges(unsaved[unsavedIndex]) };
     }
+    setMessages((prevMessages) =>
+      prevMessages.map((item, i) => (i === index ? { ...item, ...getChanges(item) } : item))
+    );
   };
 
   const performHumanizeContent = async (message, index_id) => {
@@ -775,12 +793,8 @@ export function ChatView() {
       chat_id: user.user_id,
       chat_response_id: index_id,
     };
-    const chat_data_index = allChatHistory[0].chat_data.length - 1 - id;
-    if (id !== undefined) {
-      params.chat_data_id = chat_data_index;
-    } else {
-      params.chat_data_id = '';
-    }
+    const isStored = isMessageStored(index_id);
+    params.chat_data_id = isStored ? toStoredIndex(chatData, activePosition) : '';
 
     // logger.log('params:', params);
     try {
@@ -792,65 +806,18 @@ export function ChatView() {
           dispatch(walletTransactionHistory(token)),
         ]);
       }
-      const chat_persent = checkChatIndexes(allChatHistory[0], id, index_id);
-      if (chat_persent) {
-        const humanize_data = {
-          humanized_answer: response?.data.humanized_answer,
-          humanized_status: response?.data.humanized_status,
-        };
-        const payload = {
-          chat_data_index: chat_data_index,
-          chat_response_index: index_id,
-          key_name: 'humanize_data',
-          humanize_data: humanize_data,
-        };
-        // logger.log('index_idbefore rr:', payload, index_id);
-        // logger.log('index_idbefore rr:', chat_data_index, index_id);
-        // const humanize_response = await dispatch(newChat(payload, token));
-        dispatch(getAllChatHistory(token.access));
-        // dispatch(getAllHumanizedContentHistory(token.access));
-        // setMessages([]);
-        // setNewMessages([]);
-        // latestMessagesRef.current = [];
-        // logger.log('index_idbefore:', humanize_response);
-      } else {
-        // logger.log('index_idbefore tt:', chat_persent);
-        setMessages((prevMessages) => {
-          const updatedMessages = [...prevMessages];
-
-          const updatedMessage = {
-            ...updatedMessages[index_id],
-            humanize_data: [
-              ...(updatedMessages[index_id]?.humanize_data || []),
-              {
-                humanized_answer: response.data.humanized_answer,
-                humanized_status: response.data.humanized_status,
-              },
-            ],
-          };
-
-          updatedMessages[index_id] = updatedMessage; // Use index_id here
-          return updatedMessages;
-        });
-        setNewMessages((prevMessages) => {
-          const updatedMessages = [...prevMessages];
-
-          const updatedMessage = {
-            ...updatedMessages[index_id],
-            humanize_data: [
-              ...(updatedMessages[index_id]?.humanize_data || []),
-              {
-                humanized_answer: response.data.humanized_answer,
-                humanized_status: response.data.humanized_status,
-              },
-            ],
-          };
-
-          updatedMessages[index_id] = updatedMessage;
-          return updatedMessages;
-        });
-        dispatch(getAllChatHistory(token.access));
+      if (!isStored) {
+        updateUnsavedMessage(index_id, (item) => ({
+          humanize_data: [
+            ...(item.humanize_data || []),
+            {
+              humanized_answer: response.data.humanized_answer,
+              humanized_status: response.data.humanized_status,
+            },
+          ],
+        }));
       }
+      dispatch(getAllChatHistory()).catch(() => {});
       // setHumanizeProcessing(true);
       // ToastAndroid.showWithGravityAndOffset(
       //   "Content Humanized Successfully",
@@ -865,50 +832,6 @@ export function ChatView() {
       // logger.error('Error in handleHumanizeContent:', error);
     }
   };
-
-  // Function to handle the POST API call
-  const postApiCall = useCallback(async () => {
-    // logger.log('helloss');
-    if (latestMessagesRef.current && latestMessagesRef.current.length > 0) {
-      let allHistoryId = allChatHistory[0]?.chat_data || [];
-      let lengthOfHistory = 0;
-
-      if (Array.isArray(allHistoryId) && allHistoryId.length > 0) {
-        lengthOfHistory = allHistoryId.length - 1;
-      }
-
-      const payload = {
-        chat_response: JSON.stringify(latestMessagesRef.current),
-        chat_id: user.user_id,
-      };
-      // logger.log('payloadeee:', payload, latestMessagesRef.current);
-      // logger.log('previousId:', previousId.current);
-
-      if (previousId.current === undefined) {
-        payload.chat_heading = latestMessagesRef.current[0]?.question || '';
-      } else {
-        payload.chat_data_index = lengthOfHistory - previousId.current;
-      }
-
-      // logger.log('payload:', payload);
-
-      try {
-        const response = await dispatch(newChat(payload, token));
-        // logger.log('response:', response);
-        if (response.status === 201) {
-          // logger.log('responsewww:', response);
-          latestMessagesRef.current = [];
-          setMessages([]);
-          dispatch(getAllChatHistory(token.access));
-        }
-        // logger.log('response:', response);
-      } catch (error) {
-        // logger.error('Error in API call:', error);
-      }
-    } else {
-      // logger.log('nothing:', location);
-    }
-  }, [user, id, allChatHistory, dispatch, token]);
 
   // Navigate to base URL on button click
   const handleViewFilesClick = () => {
@@ -1088,12 +1011,8 @@ export function ChatView() {
     if (messages.length > 0) {
       setChatModal(false);
       setUserInput('');
-      // logger.log('callfunction', 'call from the new chat chT ', newMessages);
-      idsetupfunction(id);
-      postApiCall();
-      setMessages([]);
-      setNewMessages([]);
-      latestMessagesRef.current = [];
+      // Sends anything a failed save left behind; does nothing if all messages are stored
+      saveChat(conversationRef.current);
       navigate('/');
     } else {
       return;
@@ -1109,32 +1028,14 @@ export function ChatView() {
     setShareLoading(true);
 
     try {
-      idsetupfunction(id);
-      postApiCall();
-      setMessages([]);
-      setNewMessages([]);
-      latestMessagesRef.current = [];
-      // Simulate API call to create share link
-      await new Promise((resolve) => setTimeout(resolve, 1500)); // Simulate loading
-      const response = await dispatch(getAllChatHistory(token.access));
-      const chatHistory = response.data.msg;
-      logger.log('Share response:', response);
-      logger.log('chatHistory:', chatHistory[0].chat_data);
-      const chatData = chatHistory[0].chat_data[0]?.context_id;
-      const parmsChatData = chatHistory[0]?.chat_data[id]?.context_id;
-      logger.log('chatData:', chatData);
-      logger.log('parmsChatData:', parmsChatData);
-      if (id === undefined) {
-        const shareUrl = `${window.location.origin}/share/${chatData}/${user.user_id}`;
-        setShareUrl(shareUrl);
-        setShareLoading(false);
-        logger.log('shareUrl:', shareUrl);
-      } else {
-        const shareUrl = `${window.location.origin}/share/${parmsChatData}/${user.user_id}`;
-        setShareUrl(shareUrl);
-        setShareLoading(false);
-        logger.log('shareUrl1:', shareUrl);
-      }
+      // Waits for running saves, and saves anything that is still unsaved
+      const conversation = conversationRef.current;
+      await dispatch(saveConversation(conversation));
+      setSaveCount((count) => count + 1);
+      const contextId = conversation.chat?.context_id;
+      if (!contextId) throw new Error('This chat has no context_id');
+      setShareUrl(`${window.location.origin}/share/${contextId}/${user.user_id}`);
+      setShareLoading(false);
     } catch (error) {
       logger.error('Failed to create share link:', error);
       toast.error('Failed to create share link');
@@ -1192,38 +1093,16 @@ export function ChatView() {
     try {
       // logger.log('index:', chatId);
       // logger.log('messages:', messages);
-      const chat_data_index = allChatHistory[0].chat_data.length - 1 - id;
-      const chat_persent = checkChatIndexes(allChatHistory[0], id, chatId);
-      if (chat_persent) {
+      if (isMessageStored(chatId)) {
         const payload = {
-          chat_data_index: chat_data_index,
+          chat_data_index: toStoredIndex(chatData, activePosition),
           chat_response_index: chatId,
           key_name: 'like_dislike',
         };
-        const response = await dispatch(newChat(payload, token));
-        // logger.log('response:', response);
-        dispatch(getAllChatHistory(token.access));
+        await dispatch(newChat(payload, token));
+        await dispatch(getAllChatHistory());
       } else {
-        setMessages((prevMessages) => {
-          const updatedMessages = [...prevMessages];
-          if (updatedMessages[chatId]) {
-            updatedMessages[chatId] = { ...updatedMessages[chatId], like_dislike: true };
-          }
-          return updatedMessages;
-        });
-
-        setNewMessages((prevNewMessages) => {
-          const updatedNewMessages = [...prevNewMessages];
-          if (updatedNewMessages[chatId]) {
-            updatedNewMessages[chatId] = { ...updatedNewMessages[chatId], like_dislike: true };
-          }
-          return updatedNewMessages;
-        });
-
-        setNewMessages(updatedNewMessages);
-        setMessages(updatedMessages);
-        // logger.log('callfunctiondd:', updatedMessages);
-        // logger.log('callfunctiondd:', newMessages);
+        updateUnsavedMessage(chatId, () => ({ like_dislike: true }));
       }
     } catch (error) {
       // logger.error('Error in handleLike:', error);
@@ -1538,11 +1417,15 @@ export function ChatView() {
                     logger.log('isCodeisCode:', isCode);
                     return (
                       <Stack key={message?.id || index} sx={{ mb: 5 }}>
-                        {/* User message */}
+                        {/* User message (the automatic welcome message has none) */}
                         <Stack
                           direction="row"
                           justifyContent="flex-end"
-                          sx={{ position: 'relative', '&:hover .question-actions': { opacity: 1 } }}
+                          sx={{
+                            position: 'relative',
+                            '&:hover .question-actions': { opacity: 1 },
+                            ...(message?.question === SYSTEM_QUESTION && { display: 'none' }),
+                          }}
                         >
                           <Stack sx={{ alignItems: 'flex-end', maxWidth: 700 }}>
                             <Box

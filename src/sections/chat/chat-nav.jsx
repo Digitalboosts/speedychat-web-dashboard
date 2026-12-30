@@ -24,6 +24,7 @@ import { Link } from 'react-router-dom';
 import { getAllChatHistory } from 'src/redux/aiChatReducer/action';
 import { toast } from 'sonner';
 import { logger } from 'src/utils/logger';
+import { isSameChat, toStoredIndex, getChatRouteId, SYSTEM_QUESTION } from 'src/utils/chat-history';
 const API_KEY = import.meta.env.VITE_API_BASE_URL;
 
 const NAV_WIDTH = 320;
@@ -49,7 +50,7 @@ export function ChatNav({
   const { isAuth, token, user } = useSelector((store) => store.AuthReducer);
   const [activeTab, setActiveTab] = useState('Chat History');
   const [isInput, setIsInput] = useState(false);
-  const [chatIndexId, setChatIndexId] = useState(null);
+  const [chatToDelete, setChatToDelete] = useState(null);
   // logger.log('AllChatHis:', allChatHistory[0].chat_data.length);
   const dispatch = useDispatch();
   const handleChange = (event, newValue) => {
@@ -185,9 +186,15 @@ export function ChatNav({
   //   };
   const handleDeleteConfirm = async () => {
     setDeleteLoading(true);
-    // Use chatIndexId instead of chatIndex
-    const chatLength = allChatHistory[0].chat_data.length;
-    const chatFinalIndex = chatLength - 1 - Number(chatIndexId);
+    // Look the chat up again: a save may have moved it while the dialog was open
+    const chatData = allChatHistory[0]?.chat_data ?? [];
+    const position = chatData.findIndex((chat) => isSameChat(chat, chatToDelete));
+    if (position === -1) {
+      toast.error('Failed to delete chat.');
+      setDeleteLoading(false);
+      return;
+    }
+    const chatFinalIndex = toStoredIndex(chatData, position);
     const url = `${API_KEY}delete/chat/heading?chat_data_index=${chatFinalIndex}`;
     const headers = {
       Authorization: `Bearer ${token?.access}`,
@@ -198,7 +205,9 @@ export function ChatNav({
         headers,
       });
       if (response.ok) {
-        dispatch(getAllChatHistory(token?.access));
+        const openRouteId = window.location.pathname.split('/').pop();
+        if (openRouteId === getChatRouteId(chatToDelete, position)) navigate('/');
+        dispatch(getAllChatHistory()).catch(() => {});
         toast.success('Chat deleted successfully.');
         setDeleteDialogOpen(false);
       } else {
@@ -210,8 +219,6 @@ export function ChatNav({
     setDeleteLoading(false);
   };
   const ChatNavItem = ({ collapse, conversation, selected, index }) => {
-    const chatIndex = (conversation.id || '').split('-').pop();
-
     const firstHumanizeLetter =
       activeTab == 'Humanize History'
         ? conversation.chat_heading
@@ -223,7 +230,7 @@ export function ChatNav({
       activeTab === 'Chat History'
         ? (
           conversation.heading?.charAt(0) ||
-          conversation.responses?.[0]?.answere?.charAt(0) ||
+          conversation.responses?.[0]?.answer?.charAt(0) ||
           ''
         ).toUpperCase()
         : null;
@@ -271,15 +278,13 @@ export function ChatNav({
     // };
     const handleDelete = () => {
       handleMenuClose();
-      setChatIndexId(Number(chatIndex));
+      setChatToDelete(conversation.chat);
       setDeleteDialogOpen(true);
     };
 
 
 
-    // Fix: Set chatIndexId when menu opens for correct sharing
     const handleShareChat = async () => {
-      setChatIndexId(Number(chatIndex)); // Ensure chatIndexId is set to current item
       if (!allChatHistory || !allChatHistory[0] || !allChatHistory[0].chat_data || allChatHistory[0].chat_data.length === 0) {
         alert('No messages to share');
         return;
@@ -287,8 +292,7 @@ export function ChatNav({
       setShareDialogOpen(true);
       setShareLoading(true);
       try {
-        // Find the correct chatData index
-        const parmsChatData = allChatHistory[0]?.chat_data[Number(chatIndex)]?.context_id;
+        const parmsChatData = conversation.chat?.context_id;
         if (parmsChatData) {
           const url = `${window.location.origin}/share/${parmsChatData}/${user.user_id}`;
           setShareUrl(url);
@@ -330,15 +334,13 @@ export function ChatNav({
       return `${diffInYears} years ago`;
     }
 
-    // Get the last part of the conversation id (after the last '-')
     const urlParam = window.location.pathname.split('/').pop();
-    const lastIdPart = (conversation.id || '').split('-').pop();
-    const isSelected = urlParam === lastIdPart;
+    const isSelected = urlParam === conversation.routeId;
     return (
       <>
         {activeTab == 'Chat History' ? (
           <Link
-            to={`/${lastIdPart}`}
+            to={`/${conversation.routeId}`}
             style={{ textDecoration: 'none' }}
           >
             <li
@@ -456,7 +458,7 @@ export function ChatNav({
           </Link>
         ) : (
           <Link
-            to={`/${conversation.originalIndex}`}
+            to={`/${conversation.routeId}`}
             style={{ textDecoration: 'none' }} // Optional: Removes the underline
           >
             <li
@@ -548,30 +550,35 @@ export function ChatNav({
 
   logger.log('allChatHistory:', allChatHistory);
 
+  // Get the route ID before filtering, because old chats fall back to their list position
+  const visibleChats = (allChatHistory?.[0]?.chat_data ?? [])
+    .map((chat, position) => ({ chat, routeId: getChatRouteId(chat, position) }))
+    .filter(({ chat }) => chat.chat_response?.[0]?.question !== SYSTEM_QUESTION);
+
   const renderChatHistoryList = (
     <nav>
       <Box sx={{ p: 2.5, pt: 0 }} component="ul">
-        {allChatHistory.map((item, index) =>
-          item.chat_data
-            .filter(chat => chat.chat_response?.[0]?.question !== 'system')
-            .map((chat, chatIndex) => (
-              //  <>
-              // {chat.chat_heading}
-              //  </>
-              <ChatNavItem
-                key={`${item._id}-${chatIndex}`}
-                collapse={collapseDesktop}
-                conversation={{
-                  id: `${item._id}-${chatIndex}`,
-                  heading: chat.chat_heading,
-                  createdAt: chat.created_at,
-                  responses: chat.chat_response,
-                }}
-                selected={selectedConversationId === `${item._id}-${chatIndex}`}
-                index={index}
-              />
-            ))
+        {visibleChats.length === 0 && (
+          <Typography variant="body2" sx={{ py: 3, textAlign: 'center', color: 'text.disabled' }}>
+            No conversations yet
+          </Typography>
         )}
+        {visibleChats.map(({ chat, routeId }, index) => (
+          <ChatNavItem
+            key={routeId}
+            collapse={collapseDesktop}
+            conversation={{
+              id: routeId,
+              routeId,
+              chat,
+              heading: chat.chat_heading,
+              createdAt: chat.created_at,
+              responses: chat.chat_response,
+            }}
+            selected={selectedConversationId === routeId}
+            index={index}
+          />
+        ))}
       </Box>
     </nav>
   );
